@@ -40,6 +40,10 @@ nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:n
 .toplink:hover,.toplink[aria-current="page"]{background:#fff;color:var(--brand);border-color:#fff}
 .about{max-width:760px}
 .about-who{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:28px;align-items:start;margin-top:22px}
+.team{display:flex;flex-wrap:wrap;gap:22px;margin:6px 0 18px}.person{margin:0;width:200px}
+.person img,.nophoto-ph{width:200px;height:200px;border-radius:14px;object-fit:cover;display:block;background:var(--wash)}
+.nophoto-ph{display:flex;align-items:center;justify-content:center;font:900 64px var(--display);color:var(--brand)}
+.person figcaption{margin-top:8px;line-height:1.35}.person figcaption b{display:block}.person figcaption span{font-size:14px;color:var(--muted)}
 .about-who.nophoto{grid-template-columns:1fr}
 .about-photo{width:100%;max-width:420px;height:auto;border-radius:14px;display:block;object-fit:cover;aspect-ratio:4/3}
 .about-list{padding-left:20px;margin:0 0 12px;max-width:68ch}
@@ -157,8 +161,22 @@ p{margin:0 0 12px;max-width:68ch}
 .loading{padding:14px 0}
 .demobar{background:var(--accent);color:#fff}.demobar-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:12px 0 14px;font-weight:700;font-size:14.5px}
 .demobar .btn{background:#fff;color:var(--ink);border-color:#fff;flex:none}
-.pickhint{margin:8px 0 0}.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--award);text-decoration:underline;cursor:pointer}
+.pickhint{margin:8px 0 0}footer .linkbtn{color:inherit}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--award);text-decoration:underline;cursor:pointer}
 .costnote summary{cursor:pointer;color:var(--award);text-decoration:underline;font-size:14px;margin-bottom:4px}
+.howto{margin:6px 0 18px;padding:0;list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.howto li{counter-increment:step;background:var(--wash);border-radius:12px;padding:14px 16px 14px 52px;position:relative;font-size:15px;line-height:1.45}
+.howto li::before{content:counter(step);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:800 14px/26px var(--display);text-align:center}
+.howto b{color:var(--ink)}
+@media (max-width:820px){.howto{grid-template-columns:1fr}}
+.offerrow{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.offerrow.best .offer4 span{color:var(--under)}
+.offer4{text-align:right}.offer4 span{display:block;font:900 24px var(--display);color:var(--ink)}.offer4 small{color:var(--muted);font-size:13px}
+.offeradd{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:22px 0 10px}.offeradd .field{min-width:200px;flex:1 1 220px}.offeradd .field:last-child{flex:0 1 160px;min-width:140px}
+.offercard{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
+.offerhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.offergrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}.offergrid .small{display:block;margin-top:3px}
+@media (max-width:820px){.offerrow{grid-template-columns:1fr}.offer4{text-align:left}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--brand);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;z-index:50;max-width:90vw}
 footer{background:var(--brand);color:rgba(255,255,255,.78);padding:30px 0 36px;font-size:13.5px}
 footer a{color:#fff}
@@ -262,10 +280,18 @@ var MAX_PICKS = 20;
 // Nothing from the example is saved, and the visitor's own list and numbers come back when it ends.
 var DEMO = { profile: { gpa: "3.7", sat: "1350", budget: "45000", state: "NJ" },
   picks: ["rowan university", "university of south carolina", "temple university", "gettysburg college", "university of delaware",
-          "lehigh university", "rutgers university\u2013new brunswick", "pennsylvania state university, university park", "princeton university"] };
-// Team photo for the About page: a file in src/public (copied beside index.html on the website).
-// Leave "" until there is one; the About page simply shows no photo.
-var TEAM_PHOTO = "";
+          "lehigh university", "rutgers university\u2013new brunswick", "pennsylvania state university, university park", "princeton university"],
+  // Made-up offers for the example only (the banner says so). Cost of attendance comes from MeritMatch.
+  offers: [ { key: "rowan university", college: 6000, gpa: "2.5" },
+            { key: "university of south carolina", college: 18000, work: 2500, gpa: "3.0" },
+            { key: "gettysburg college", college: 45000, gpa: "2.0" },
+            { key: "university of delaware", college: 9000, outside: 2000, renews: "unsure" } ] };
+// Headshots for the About page: square images in src/public (copied beside index.html on the website).
+// Leave photo "" until there is one. The cards only appear once at least one photo is set.
+var TEAM = [
+  { name: "Frank Steelman", role: "Co-founder", photo: "" },
+  { name: "Sydney Halliday", role: "Co-founder", photo: "" }
+];
 var STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
 var ACT_TYPES = ["Club or organization","Sport","Service / volunteering","Job or internship","Arts or music","Academic / research","Independent project","Family responsibility"];
 var ROLES = ["Member","Officer or captain","President or head","Founder"];
@@ -278,7 +304,7 @@ function k(n){ return n === 0 ? "$0" : "$" + Math.round(n/1000) + "K"; }
 function num(v){ if (v === "" || v == null) return null; var n = Number(String(v).replace(/[$,\s]/g,"")); return isNaN(n) ? null : n; }
 function uid(){ return "s" + Math.random().toString(36).slice(2,9); }
 function safeUrl(u){ u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
-function store(key, val){ if (val !== undefined && S && S.demo && (key === "picks" || key === "profile")) return null; try { if (val === undefined) { var r = localStorage.getItem("mm:" + key); return r ? JSON.parse(r) : null; } localStorage.setItem("mm:" + key, JSON.stringify(val)); } catch (e) { return null; } }
+function store(key, val){ if (val !== undefined && S && S.demo && (key === "picks" || key === "profile" || key === "offers")) return null; try { if (val === undefined) { var r = localStorage.getItem("mm:" + key); return r ? JSON.parse(r) : null; } localStorage.setItem("mm:" + key, JSON.stringify(val)); } catch (e) { return null; } }
 function today(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
 function fmtDate(iso){ if (!iso) return ""; var p = iso.split("-"); var m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return m[Number(p[1])-1] + " " + Number(p[2]) + (p[0] ? ", " + p[0] : ""); }
 function daysUntil(iso){ var t = new Date(iso + "T12:00:00"); return Math.round((t - new Date()) / 86400000); }
@@ -298,7 +324,8 @@ var S = {
   acts: store("acts") || [ {name:"",type:ACT_TYPES[0],role:ROLES[0],years:1,hours:2,award:"None"} ],
   fit: store("fit") || { region:"Any", control:"Any", size:"Any", setting:"Any", field:"Any" },
   schol: Object.assign({ q:"", src:"all", min:0, sort:"deadline", mine:false, full:false, hidepast:true, hideneed:false }, store("schol") || {}), 
-  _fit: {}, _opps: {}, _schol: null, _schErr: false
+  _fit: {}, _opps: {}, _schol: null, _schErr: false,
+  offers: store("offers") || [], offerRise: (store("offerRise") != null ? store("offerRise") : 3)
 };
 
 /* ---------- picks ---------- */
@@ -306,8 +333,8 @@ function pickKey(s){ return String((s && s.name) || s || "").toLowerCase(); }
 function isPicked(s){ return S.picks.indexOf(pickKey(s)) > -1; }
 function pickedSchools(){ return META.index.filter(isPicked).map(function(x){ return FULL[pickKey(x)]; }).filter(Boolean); }   // dataset order, so ties sort the same everywhere
 function missingPicks(){ return S.picks.filter(function(k){ return !(k in FULL); }); }
-function loadPicks(){
-  var need = missingPicks();
+function loadPicks(keys){
+  var need = keys ? keys.filter(function(k){ return !(k in FULL); }) : missingPicks();
   if (!need.length) return Promise.resolve();
   if (S._loading) return S._loading;
   S._loading = api("schools", { names: need.join("|") }).then(function(r){
@@ -341,7 +368,7 @@ var BETA = (function(){
   return store("beta") || "";
 })();
 var BETA_EVENTS = { "see results":"results", "tab: merit":"results", "tab: schol":"scholarships", "tab: chance":"chances", "tab: ec":"activities",
-  "tab: fit":"fit", "example":"example", "calendar download":"calendar", "calendar: one scholarship":"calendar", "feedback":"feedback" };
+  "tab: fit":"fit", "tab: offers":"offers", "example":"example", "calendar download":"calendar", "calendar: one scholarship":"calendar", "feedback":"feedback" };
 function betaTrack(evt){
   if (!BETA) return;
   try { if (sessionStorage.getItem("mm:bt:" + evt)) return; sessionStorage.setItem("mm:bt:" + evt, "1"); } catch (e) {}
@@ -406,16 +433,19 @@ function updatePickTab(){ syncPickUI(); }
 function pickGate(title, what){
   return '<h1>' + title + '</h1><div class="empty">Pick up to ' + MAX_PICKS +
     ' colleges first. ' + what.charAt(0).toUpperCase() + what.slice(1) + ' is built from just those.' +
-    '<div class="btnrow" style="margin-top:14px"><button class="btn" data-tab="picks">Pick your schools</button><button class="btn ghost" id="startdemo">See an example student</button></div></div>';
+    '<div class="btnrow" style="margin-top:14px"><button class="btn" data-tab="picks">Pick your schools</button><button class="btn ghost" data-demo>See an example student</button></div></div>';
 }
 function startDemo(){
   if (!S.demo) S._real = { picks: S.picks.slice(), profile: Object.assign({}, S.profile) };
   var live = {}; META.index.forEach(function(x){ live[pickKey(x)] = 1; });
+  if (!S.demo) S._real.offers = S.offers;
   S.demo = true; S.picks = DEMO.picks.filter(function(k){ return live[k]; }); S.profile = Object.assign({}, DEMO.profile);
+  S.offers = DEMO.offers.map(function(o){ var x = META.index.filter(function(i){ return pickKey(i) === o.key; })[0];
+    return Object.assign({ name: x ? x.name : o.key, coa: x ? costOf(x) : "", outside: "", loans: 5500, work: "", renews: "yes", gpa: "" }, o); });
   S.tab = "merit"; S.open = {}; track("example"); shell(); window.scrollTo(0, 0);
 }
 function endDemo(){
-  S.demo = false; S.picks = S._real.picks; S.profile = S._real.profile; S._schol = null;
+  S.demo = false; S.picks = S._real.picks; S.profile = S._real.profile; S.offers = S._real.offers || []; S._schol = null;
   S.tab = S.picks.length ? "merit" : "picks"; S.open = {}; shell(); window.scrollTo(0, 0);
 }
 
@@ -515,7 +545,7 @@ function needsReview(s){
 /* ---------- shell ---------- */
 var app = document.getElementById("app");
 function shell(){
-  var tabs = [["picks","Your schools"],["merit","What you'd pay"],["schol","Scholarships"],["chance","Your chances"],["ec","Activity gaps"],["fit","Find your fit"]];
+  var tabs = [["picks","Your schools"],["merit","What you'd pay"],["offers","Compare offers"],["schol","Scholarships"],["chance","Your chances"],["ec","Activity gaps"],["fit","Find your fit"]];
   var t = '<header class="top"><div class="wrap top-row"><div class="brand"><span class="brand-mark" aria-hidden="true">M</span>MeritMatch</div><nav class="tabs" role="tablist" aria-label="Sections">';
   tabs.forEach(function(x){ t += '<button class="tab' + (x[0]==="admin"?" admin":"") + '" role="tab" data-tab="' + x[0] + '" aria-selected="' + (S.tab===x[0]) + '">' + x[1] +
     (x[0]==="picks" ? '<span class="tabcount" id="picktabcount">' + (S.picks.length ? ' (' + S.picks.length + ')' : '') + '</span>' : '') + '</button>'; });
@@ -541,7 +571,8 @@ function shell(){
        '<div><h4>MeritMatch</h4><p>Built by Frank Steelman and Sydney Halliday, students at Ocean City High School in Ocean City, New Jersey.</p>' +
        '<p><button class="btn ghost" data-tab="about">About us</button>' + (requestLink() ? ' ' + requestLink() : '') + (feedbackLink() ? ' ' + feedbackLink() : '') + '</p></div>' +
        '<div><p>These are estimates built from each college\u2019s published numbers and what you enter. They don\u2019t guarantee admission, a scholarship, or your final bill.</p><p>Your entries stay on this device. We count visits anonymously, with no cookies or personal data.</p>' +
-       (META.settings.updated ? '<p>Data last published ' + esc(fmtDate(META.settings.updated)) + '.</p>' : '') + '</div></div></footer>';
+       (META.settings.updated ? '<p>Data last published ' + esc(fmtDate(META.settings.updated)) + '.</p>' : '') +
+       '<p>\u00a9 2026 Frank Steelman and Sydney Halliday. All rights reserved. <button class="linkbtn foot-link" data-tab="about" data-anchor="terms">Terms of use</button></p></div></div></footer>';
   app.innerHTML = t;
   view();
 }
@@ -558,14 +589,18 @@ function view(){
   else if (S.tab === "chance") v.innerHTML = chanceView();
   else if (S.tab === "ec") v.innerHTML = ecView();
   else if (S.tab === "fit") v.innerHTML = fitView();
+  else if (S.tab === "offers") { v.innerHTML = offersView(); offersLoad(); }
   else if (S.tab === "schol") { v.innerHTML = scholView(); if (!S._schol || S._schol.key !== scholKey()) refreshSchol(); }
   else if (S.tab === "about") v.innerHTML = aboutView();
 }
 
 /* ---------- tab 0: pick your schools ---------- */
 function picksView(){
-  var h = '<h1>Pick the schools you want to compare</h1>' +
-    '<p class="lede">Choose up to ' + MAX_PICKS + ' colleges. \u201cWhat you\u2019d pay\u201d and \u201cYour chances\u201d only use this list, so you see your own shortlist instead of every school at once. You can change it anytime, and it\u2019s saved on this device.</p>';
+  var h = '<h1>See what college will really cost you</h1>' +
+    '<ol class="howto"><li><b>Pick up to ' + MAX_PICKS + ' colleges</b> you\u2019re considering from the list below.</li>' +
+    '<li><b>Add your GPA, SAT, budget and home state</b> at the top. They stay on your device.</li>' +
+    '<li><b>See what you\u2019d pay</b> after merit aid, plus the scholarships and deadlines that go with each school.</li></ol>' +
+    '<div class="btnrow" style="margin:-4px 0 18px"><button class="btn ghost" data-demo>See an example student first</button></div>';
   if (!META.index.length) return h + '<div class="empty">No schools have been added yet. Check back soon.</div>';
   h += '<div class="pickbar">' +
     '<div class="field" style="flex:1 1 240px"><label for="p-q">Search</label><input id="p-q" type="search" data-pq="1" autocomplete="off" placeholder="Name or state" value="' + esc(S.pickQuery) + '"></div>' +
@@ -574,7 +609,7 @@ function picksView(){
   h += '<div class="pickstatus"><span id="pickcount">' + esc(pickCountText()) + '</span><span class="btnrow">' +
     '<button class="btn ghost" id="clearpicks"' + (S.picks.length ? '' : ' disabled') + '>Clear all</button>' +
     '<button class="btn" id="seeresults"' + (S.picks.length ? '' : ' disabled') + '>See results</button></span></div>' +
-    '<p class="small pickhint" id="pickhint"' + (S.picks.length ? ' hidden' : '') + '>Pick at least one school to see results, or <button type="button" class="linkbtn" id="startdemo">see an example student</button> first.</p>';
+    '<p class="small pickhint" id="pickhint"' + (S.picks.length ? ' hidden' : '') + '>Pick at least one school to see results, or <button type="button" class="linkbtn" data-demo>see an example student</button> first.</p>';
   h += '<div class="picklist" id="picklist">' + pickRows() + '</div>';
   h += '<div class="btnrow" style="margin-top:16px">' + requestLink() + '</div>';
   return h;
@@ -798,13 +833,96 @@ function scholRows(){
   return h;
 }
 
+
+/* ---------- compare aid offers ---------- */
+/* Families type in the numbers from each award letter. Free money (scholarships and grants) lowers the price;
+   loans and work-study only help pay it. Four-year cost assumes the cost of attendance rises by S.offerRise
+   percent a year and that college scholarships keep the same dollar amount when they renew, which is how most
+   merit awards work. Outside scholarships count for the first year only. Everything stays on this device. */
+var OFFER_FIELDS = [
+  ["coa", "Cost of attendance (per year)", "Use the number on the award letter. We start with our estimate."],
+  ["college", "Scholarships and grants from the college (per year)", "Count free money only, and leave out loans."],
+  ["outside", "Outside scholarships (first year)", "These come from local groups, employers, and similar sponsors."],
+  ["loans", "Loans offered (per year)", "Include Parent PLUS loans. These are borrowed, not free."],
+  ["work", "Work-study offered (per year)", "This is money your student earns at a campus job."]
+];
+function offerNum(v){ var n = num(v); return n == null || n < 0 ? 0 : n; }
+function offerCalc(o){
+  var coa = num(o.coa); if (!coa) return null;
+  var college = offerNum(o.college), outside = offerNum(o.outside), rise = (Number(S.offerRise) || 0) / 100;
+  var year1 = Math.max(0, coa - college - outside), four = 0;
+  for (var y = 0; y < 4; y++) {
+    var cost = coa * Math.pow(1 + rise, y), free = (y === 0 || o.renews !== "no" ? college : 0) + (y === 0 ? outside : 0);
+    four += Math.max(0, cost - free);
+  }
+  return { coa: coa, free: college + outside, year1: year1, four: Math.round(four), loans: offerNum(o.loans), work: offerNum(o.work) };
+}
+function offersSave(){ store("offers", S.offers); }
+function offersLoad(){
+  var keys = S.offers.map(function(o){ return o.key; }).filter(function(k){ return k && !(k in FULL); });
+  if (keys.length) loadPicks(keys).then(function(){ offersRefresh(); }, function(){});
+}
+function offersRefresh(){ var el = document.getElementById("offerresults"); if (el) el.innerHTML = offersResults(); }
+function offersResults(){
+  var rows = S.offers.map(function(o, i){ return { o: o, i: i, c: offerCalc(o) }; });
+  var ready = rows.filter(function(r){ return r.c; }).sort(function(a, b){ return a.c.four - b.c.four; });
+  if (!S.offers.length) return '<div class="empty">Add a college below to start. When the award letters arrive, type in each school’s numbers.</div>';
+  if (!ready.length) return '<p class="small">Add each school’s cost of attendance to see the comparison.</p>';
+  var b = num(S.profile.budget) || 0;
+  return ready.map(function(r, n){
+    var c = r.c, o = r.o, full = FULL[o.key], note = "";
+    if (full && !full.noMerit) {
+      var est = meritCalc(full, b);
+      if (est.low != null) {
+        var collegeNet = Math.max(0, c.coa - offerNum(o.college));
+        if (collegeNet < est.low) note = 'That’s ' + money(est.low - collegeNet) + ' a year better than our estimate of ' + (est.low === est.high ? money(est.low) : money(est.low) + ' to ' + money(est.high)) + '.';
+        else if (collegeNet > est.high) note = 'That’s ' + money(collegeNet - est.high) + ' a year more than our estimate of ' + (est.low === est.high ? money(est.low) : money(est.low) + ' to ' + money(est.high)) + '. It may be worth asking the college to review your aid.';
+        else note = 'That’s within our estimate of ' + money(est.low) + ' to ' + money(est.high) + '.';
+      }
+    }
+    var lines = [money(c.year1) + ' the first year, after ' + money(c.free) + ' in scholarships and grants.'];
+    if (c.loans || c.work) lines.push('The letter also offers ' + [c.loans ? money(c.loans) + ' in loans' : '', c.work ? money(c.work) + ' in work-study' : ''].filter(Boolean).join(' and ') + '. Those help you pay but don’t lower the price.');
+    if (o.renews === "no") lines.push('The college’s award is first-year only, so years 2 to 4 cost more.');
+    else if (o.renews === "unsure") lines.push('Check whether the college’s award renews. We assumed it does.');
+    if (o.gpa) lines.push('Keeping it takes a ' + esc(o.gpa) + ' GPA.');
+    return '<div class="offerrow' + (n === 0 && ready.length > 1 ? ' best' : '') + '"><div><div class="lname">' + esc(o.name) + (n === 0 && ready.length > 1 ? ' <span class="stag college">Lowest 4-year cost</span>' : '') + '</div>' +
+      '<div class="small">' + lines.map(esc).join(' ') + (note ? ' ' + esc(note) : '') + '</div></div>' +
+      '<div class="offer4"><span>' + money(c.four) + '</span><small>over 4 years</small></div></div>';
+  }).join("");
+}
+function offersView(){
+  var h = '<h1>Compare your aid offers</h1><p class="lede">When award letters arrive, every college formats them differently. Type in each school’s numbers here, and we’ll line them up by what they really cost, for one year and for four. Everything stays on this device.</p>';
+  if (S.demo) h += '<div class="notice">These are made-up offers for the example student, so you can see how the comparison works.</div>';
+  h += '<div id="offerresults">' + offersResults() + '</div>';
+  var have = {}; S.offers.forEach(function(o){ have[o.key] = 1; });
+  var picked = META.index.filter(function(x){ return isPicked(x) && !have[pickKey(x)]; });
+  var rest = META.index.filter(function(x){ return !isPicked(x) && !have[pickKey(x)]; }).sort(function(a, b){ return a.name < b.name ? -1 : 1; });
+  var opt = function(x){ return '<option value="' + esc(pickKey(x)) + '">' + esc(x.name) + '</option>'; };
+  h += '<div class="offeradd"><div class="field"><label for="offadd">Add a college</label><select id="offadd"><option value="">Choose a college…</option>' +
+    (picked.length ? '<optgroup label="Your schools">' + picked.map(opt).join("") + '</optgroup>' : '') + '<optgroup label="All colleges">' + rest.map(opt).join("") + '</optgroup></select></div>' +
+    '<button class="btn" id="offaddbtn"' + (S.offers.length >= 10 ? ' disabled' : '') + '>Add</button>' +
+    '<div class="field"><label for="offrise">Yearly cost increase</label><select id="offrise">' + [0, 2, 3, 4, 5].map(function(r){ return '<option value="' + r + '"' + (Number(S.offerRise) === r ? ' selected' : '') + '>' + r + '%</option>'; }).join("") + '</select></div></div>';
+  h += S.offers.map(function(o, i){
+    return '<div class="offercard"><div class="offerhead"><b>' + esc(o.name) + '</b><button class="btn ghost" data-offdel="' + i + '">Remove</button></div><div class="offergrid">' +
+      OFFER_FIELDS.map(function(f){ return '<div class="field"><label for="of-' + i + '-' + f[0] + '">' + f[1] + '</label><input id="of-' + i + '-' + f[0] + '" type="number" inputmode="numeric" min="0" step="100" data-offer="' + i + '" data-ofield="' + f[0] + '" value="' + esc(o[f[0]] == null ? "" : o[f[0]]) + '"><span class="small">' + f[2] + '</span></div>'; }).join("") +
+      '<div class="field"><label for="of-' + i + '-renews">Does the college’s award renew?</label><select id="of-' + i + '-renews" data-offer="' + i + '" data-ofield="renews">' + [["yes", "Yes, all four years"], ["no", "No, first year only"], ["unsure", "Not sure"]].map(function(x){ return '<option value="' + x[0] + '"' + (o.renews === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join("") + '</select></div>' +
+      '<div class="field"><label for="of-' + i + '-gpa">GPA needed to keep it</label><input id="of-' + i + '-gpa" type="text" inputmode="decimal" data-offer="' + i + '" data-ofield="gpa" value="' + esc(o.gpa || "") + '" placeholder="3.0"></div></div></div>';
+  }).join("");
+  h += '<div class="panel" style="margin-top:20px"><h3>Reading an award letter</h3><ul class="about-list">' +
+    '<li><b>Only scholarships and grants lower the price.</b> Many letters list loans and work-study as “aid,” but you pay loans back and work-study is a paycheck.</li>' +
+    '<li><b>Check the renewal rules.</b> Find out what GPA you need to keep each scholarship and whether it lasts all four years.</li>' +
+    '<li><b>Ask about outside scholarships.</b> Some colleges lower their own aid when you win outside money, so ask how they handle it.</li>' +
+    '<li><b>You can ask for a review.</b> If an offer is far below what you expected, many colleges will look at it again, especially if another school offered more.</li></ul></div>';
+  return h;
+}
+
 /* ---------- about ---------- */
 function aboutView(){
   var nOut = META.counts.outside;
   var h = '<div class="about"><h1>About MeritMatch</h1>';
-  h += '<div class="about-who' + (TEAM_PHOTO ? '' : ' nophoto') + '">' +
-    (TEAM_PHOTO ? '<img class="about-photo" src="' + esc(TEAM_PHOTO) + '" alt="Frank Steelman and Sydney Halliday" width="440" height="330" onerror="this.remove()">' : '') +
-    '<div><h2 style="margin-top:0">Who we are</h2>' +
+  var withPhotos = TEAM.filter(function(p){ return p.photo; }).length;
+  h += '<div class="about-who nophoto"><div><h2 style="margin-top:0">Who we are</h2>' +
+    (withPhotos ? '<div class="team">' + TEAM.map(function(p){ return '<figure class="person">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '" width="220" height="220" onerror="this.remove()">' : '<div class="nophoto-ph" aria-hidden="true">' + esc(p.name.charAt(0)) + '</div>') + '<figcaption><b>' + esc(p.name) + '</b><span>' + esc(p.role) + ', Ocean City High School</span></figcaption></figure>'; }).join("") + '</div>' : '') +
     '<p>We\u2019re Frank Steelman and Sydney Halliday, students at Ocean City High School in Ocean City, New Jersey. We built MeritMatch as our DECA project, and as a real tool for families like ours.</p>' +
     '<p>A lot of families earn too much to qualify for need-based aid, but not enough to pay a college\u2019s full price of $80,000 or $90,000 a year. For them, merit scholarships decide what college really costs. That information is spread across hundreds of college websites, and every school words it differently. MeritMatch puts it in one place, so you can see what you\u2019d likely pay, which scholarships to go after, and when they\u2019re due.</p></div></div>';
   h += '<h2>How we get the numbers</h2><ul class="about-list">' +
@@ -817,6 +935,8 @@ function aboutView(){
   h += '<h2>Your privacy</h2><p>There are no accounts. What you type (your GPA, SAT, budget, activities and school list) stays in your browser on this device, and we never see it. We count visits anonymously, with no cookies and no personal data.</p>' +
     '<p>If we sent you a beta link, it ends in a short code (like ?b=07). Your device remembers it so we can count how our beta families use MeritMatch, for example how many saw their costs. We keep the list of which family has which code ourselves. It never goes into our visit counts.</p>';
   h += '<h2>Get in touch</h2><p>Is a college you\u2019re looking at missing? Tell us and we\u2019ll add it next.' + (feedbackLink() ? ' Tried MeritMatch? We\u2019d love to hear what worked and what didn\u2019t.' : '') + '</p><div class="btnrow">' + (requestLink() || '') + feedbackLink() + '<button class="btn" data-tab="picks">Start with your schools</button></div>';
+  h += '<h2 id="terms">Terms of use</h2><p>You\u2019re welcome to use MeritMatch to plan for college, and to share links to it. Please don\u2019t copy, scrape, or republish its data or written content without asking us first. Each college owns its own published figures, and we link to every source we used. MeritMatch gives estimates, not financial or admissions advice.</p>' +
+    '<p class="small">\u00a9 2026 Frank Steelman and Sydney Halliday. All rights reserved.</p>';
   if (META.settings.updated) h += '<p class="small" style="margin-top:22px">Data last published ' + esc(fmtDate(META.settings.updated)) + '.</p>';
   return h + '</div>';
 }
@@ -952,10 +1072,15 @@ function fsel(label,key,opts){ return '<div class="field"><label for="f-' + key 
 app.addEventListener("click", function(e){
   var t = e.target.closest("button, [data-tab], [data-feedback]"); if (!t) return;
   if (t.hasAttribute("data-feedback")) { track("feedback"); return; }
-  if (t.dataset.tab) { S.tab = t.dataset.tab; track("tab: " + S.tab); shell(); return; }
+  if (t.dataset.tab) { S.tab = t.dataset.tab; track("tab: " + S.tab); shell(); var an = t.dataset.anchor && document.getElementById(t.dataset.anchor); if (an) an.scrollIntoView(); else window.scrollTo(0, 0); return; }
   if (t.dataset.choose) { togglePick(t.dataset.choose); return; }
   if (t.id === "clearpicks") { S.picks = []; savePicks(); syncPickUI(); toast("Cleared your school list."); return; }
-  if (t.id === "startdemo") { startDemo(); return; }
+  if (t.hasAttribute("data-demo")) { startDemo(); return; }
+  if (t.id === "offaddbtn") { var sel = document.getElementById("offadd"), key = sel && sel.value; if (!key || S.offers.length >= 10) return;
+    var x = META.index.filter(function(i){ return pickKey(i) === key; })[0]; if (!x) return;
+    S.offers.push({ key: key, name: x.name, coa: costOf(x) || "", college: "", outside: "", loans: "", work: "", renews: "yes", gpa: "" });
+    offersSave(); track("offers: add"); view(); return; }
+  if (t.dataset.offdel != null) { S.offers.splice(Number(t.dataset.offdel), 1); offersSave(); view(); return; }
   if (t.id === "enddemo") { endDemo(); return; }
   if (t.id === "seeresults") { S.tab = "merit"; track("see results"); shell(); return; }
   if (t.id === "icsdl") { var dl = deadlineList(); if (dl.length) { downloadIcs(dl); track("calendar download"); toast("Saved " + dl.length + " deadlines. Open the file to add them to your calendar."); } return; }
@@ -975,6 +1100,7 @@ app.addEventListener("input", function(e){
   if (t.dataset.profile) { S.profile[t.dataset.profile] = t.value; store("profile", S.profile); clearTimeout(S._pt); S._pt = setTimeout(function(){ var a = document.activeElement && document.activeElement.id; view(); if (a) { var el = document.getElementById(a); if (el) { el.focus(); var v = el.value; el.value = ""; el.value = v; } } }, 350); return; }
   if (t.dataset.scholq != null) { S.schol.q = t.value; clearTimeout(S._sq); S._sq = setTimeout(function(){ store("schol", S.schol); refreshSchol(); }, 200); return; }
   if (t.dataset.pq != null) { S.pickQuery = t.value; var pl = document.getElementById("picklist"); if (pl) pl.innerHTML = pickRows(); return; }
+  if (t.dataset.offer != null) { var of = S.offers[Number(t.dataset.offer)]; if (of) { of[t.dataset.ofield] = t.value; offersSave(); clearTimeout(S._ot); S._ot = setTimeout(offersRefresh, 250); } return; }
   if (t.dataset.act != null && t.tagName === "INPUT") { var a = S.acts[Number(t.dataset.act)]; a[t.dataset.k] = t.type === "number" ? Number(t.value) : t.value; store("acts", S.acts); return; }
 });
 app.addEventListener("change", function(e){
@@ -982,6 +1108,8 @@ app.addEventListener("change", function(e){
   if (t.dataset.profile === "state") { setHomeState(t.value); return; }
   if (t.dataset.act != null && t.tagName === "SELECT") { S.acts[Number(t.dataset.act)][t.dataset.k] = t.value; store("acts", S.acts); view(); return; }
   if (t.dataset.act != null && t.tagName === "INPUT") { view(); return; }
+  if (t.dataset.offer != null) { var of2 = S.offers[Number(t.dataset.offer)]; if (of2) { of2[t.dataset.ofield] = t.value; offersSave(); offersRefresh(); } return; }
+  if (t.id === "offrise") { S.offerRise = Number(t.value); store("offerRise", S.offerRise); offersRefresh(); return; }
   if (t.dataset.schol) { S.schol[t.dataset.schol] = t.type === "checkbox" ? t.checked : t.value; store("schol", S.schol); refreshSchol(); return; }
   if (t.dataset.fit) { S.fit[t.dataset.fit] = t.value; store("fit", S.fit); view(); return; }
   if (t.dataset.pfilter) { S.pickFilter[t.dataset.pfilter] = t.value; var pl2 = document.getElementById("picklist"); if (pl2) pl2.innerHTML = pickRows(); return; }
