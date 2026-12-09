@@ -339,11 +339,18 @@ function betaTrack(evt){
     else if (++tries < 20) setTimeout(send, 500);
   })();
 }
-if (BETA) {   // first visit ever on this device, every visit, and visits 6+ hours after the last one
-  var lastSeen = store("betaLast");
-  betaTrack(lastSeen ? "visit" : "first-visit");
-  if (lastSeen && Date.now() - lastSeen > 6 * 3600e3) betaTrack("came-back");
-  store("betaLast", Date.now());
+if (BETA) {   // first visit ever on this device, every visit, and visits 6+ hours after the last one.
+  /* Counted only once a person scrolls, taps, clicks or types: link-preview bots (Google Sheets, Gmail,
+     chat apps) load the page but never interact, and on Dec 8, 2026 they "opened" all 40 codes. */
+  var BETA_ACTS = ["pointerdown", "keydown", "touchstart", "scroll"];
+  var betaVisit = function(){
+    BETA_ACTS.forEach(function(t){ window.removeEventListener(t, betaVisit, true); });
+    var lastSeen = store("betaLast");
+    betaTrack(lastSeen ? "visit" : "first-visit");
+    if (lastSeen && Date.now() - lastSeen > 6 * 3600e3) betaTrack("came-back");
+    store("betaLast", Date.now());
+  };
+  BETA_ACTS.forEach(function(t){ window.addEventListener(t, betaVisit, { capture: true, passive: true }); });
 }
 function feedbackLink(){
   var u = safeUrl(META.settings.feedbackUrl);
