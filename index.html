@@ -155,6 +155,10 @@ p{margin:0 0 12px;max-width:68ch}
 .subtabs{display:flex;gap:8px;margin:6px 0 18px;flex-wrap:wrap}
 .boot{padding:90px 16px;text-align:center;color:var(--muted);font-size:16px}
 .loading{padding:14px 0}
+.demobar{background:var(--accent);color:#fff}.demobar-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:12px 0 14px;font-weight:700;font-size:14.5px}
+.demobar .btn{background:#fff;color:var(--ink);border-color:#fff;flex:none}
+.pickhint{margin:8px 0 0}.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--award);text-decoration:underline;cursor:pointer}
+.costnote summary{cursor:pointer;color:var(--award);text-decoration:underline;font-size:14px;margin-bottom:4px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--brand);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;z-index:50;max-width:90vw}
 footer{background:var(--brand);color:rgba(255,255,255,.78);padding:30px 0 36px;font-size:13.5px}
 footer a{color:#fff}
@@ -165,6 +169,9 @@ footer .btn.ghost{color:#fff;border-color:rgba(255,255,255,.45);padding:6px 14px
 @media (max-width:720px){ .foot{grid-template-columns:1fr} }
 .scrollx{overflow-x:auto}
 @media (max-width:820px){
+  .ldetail dl{grid-template-columns:1fr;gap:2px}
+  .ldetail dt{margin-top:8px}
+  nav.tabs{-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}
   .wrap{padding:0 16px}
   .toplink{order:1;margin-left:auto}
   nav.tabs{order:2;flex-basis:100%;margin-left:0}
@@ -251,6 +258,11 @@ var SIZES = ["Small","Medium","Large"];
 var SETTINGS = ["Urban","Suburban","Small town","Rural"];
 var FIELDS = ["Engineering","Business","Nursing","Sciences","Social sciences","Humanities","Arts"];
 var MAX_PICKS = 20;
+// "See an example": a sample student so judges and first-time visitors see results in one tap.
+// Nothing from the example is saved, and the visitor's own list and numbers come back when it ends.
+var DEMO = { profile: { gpa: "3.7", sat: "1350", budget: "45000", state: "NJ" },
+  picks: ["rowan university", "university of south carolina", "temple university", "gettysburg college", "university of delaware",
+          "lehigh university", "rutgers university\u2013new brunswick", "pennsylvania state university, university park", "princeton university"] };
 // Team photo for the About page: a file in src/public (copied beside index.html on the website).
 // Leave "" until there is one; the About page simply shows no photo.
 var TEAM_PHOTO = "";
@@ -266,7 +278,7 @@ function k(n){ return n === 0 ? "$0" : "$" + Math.round(n/1000) + "K"; }
 function num(v){ if (v === "" || v == null) return null; var n = Number(String(v).replace(/[$,\s]/g,"")); return isNaN(n) ? null : n; }
 function uid(){ return "s" + Math.random().toString(36).slice(2,9); }
 function safeUrl(u){ u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
-function store(key, val){ try { if (val === undefined) { var r = localStorage.getItem("mm:" + key); return r ? JSON.parse(r) : null; } localStorage.setItem("mm:" + key, JSON.stringify(val)); } catch (e) { return null; } }
+function store(key, val){ if (val !== undefined && S && S.demo && (key === "picks" || key === "profile")) return null; try { if (val === undefined) { var r = localStorage.getItem("mm:" + key); return r ? JSON.parse(r) : null; } localStorage.setItem("mm:" + key, JSON.stringify(val)); } catch (e) { return null; } }
 function today(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
 function fmtDate(iso){ if (!iso) return ""; var p = iso.split("-"); var m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return m[Number(p[1])-1] + " " + Number(p[2]) + (p[0] ? ", " + p[0] : ""); }
 function daysUntil(iso){ var t = new Date(iso + "T12:00:00"); return Math.round((t - new Date()) / 86400000); }
@@ -329,7 +341,7 @@ var BETA = (function(){
   return store("beta") || "";
 })();
 var BETA_EVENTS = { "see results":"results", "tab: merit":"results", "tab: schol":"scholarships", "tab: chance":"chances", "tab: ec":"activities",
-  "tab: fit":"fit", "calendar download":"calendar", "calendar: one scholarship":"calendar", "feedback":"feedback" };
+  "tab: fit":"fit", "example":"example", "calendar download":"calendar", "calendar: one scholarship":"calendar", "feedback":"feedback" };
 function betaTrack(evt){
   if (!BETA) return;
   try { if (sessionStorage.getItem("mm:bt:" + evt)) return; sessionStorage.setItem("mm:bt:" + evt, "1"); } catch (e) {}
@@ -385,6 +397,7 @@ function syncPickUI(){
   });
   var c = document.getElementById("pickcount"); if (c) c.textContent = pickCountText();
   var b = document.getElementById("seeresults"); if (b) b.disabled = !n;
+  var ph = document.getElementById("pickhint"); if (ph) ph.hidden = !!n;
   var cl = document.getElementById("clearpicks"); if (cl) cl.disabled = !n;
   var fn = document.getElementById("fitfull"); if (fn) fn.style.display = full ? "" : "none";
   var e = document.getElementById("picktabcount"); if (e) e.textContent = n ? " (" + n + ")" : "";
@@ -393,7 +406,17 @@ function updatePickTab(){ syncPickUI(); }
 function pickGate(title, what){
   return '<h1>' + title + '</h1><div class="empty">Pick up to ' + MAX_PICKS +
     ' colleges first. ' + what.charAt(0).toUpperCase() + what.slice(1) + ' is built from just those.' +
-    '<div class="btnrow" style="margin-top:14px"><button class="btn" data-tab="picks">Pick your schools</button></div></div>';
+    '<div class="btnrow" style="margin-top:14px"><button class="btn" data-tab="picks">Pick your schools</button><button class="btn ghost" id="startdemo">See an example student</button></div></div>';
+}
+function startDemo(){
+  if (!S.demo) S._real = { picks: S.picks.slice(), profile: Object.assign({}, S.profile) };
+  var live = {}; META.index.forEach(function(x){ live[pickKey(x)] = 1; });
+  S.demo = true; S.picks = DEMO.picks.filter(function(k){ return live[k]; }); S.profile = Object.assign({}, DEMO.profile);
+  S.tab = "merit"; S.open = {}; track("example"); shell(); window.scrollTo(0, 0);
+}
+function endDemo(){
+  S.demo = false; S.picks = S._real.picks; S.profile = S._real.profile; S._schol = null;
+  S.tab = S.picks.length ? "merit" : "picks"; S.open = {}; shell(); window.scrollTo(0, 0);
 }
 
 /* ---------- residency ---------- */
@@ -478,13 +501,14 @@ function meritCalc(s, budget){
 function vClass(kind){ return {under:"v-under",maybe:"v-maybe",award:"v-award",over:"v-over",none:"v-none"}[kind] || "v-none"; }
 function srcFor(s, re){ return (s.sources || []).filter(function(x){ return re.test(x.figure || "") && safeUrl(x.url); }); }
 function needsReview(s){
+  if (s.caution) return s.caution;
   if (s.flag) return s.flag;
   if (costIsStale(s)) return "You\u2019d qualify for in-state tuition here, but the in-state cost hasn\u2019t been recorded yet, so this shows the higher out-of-state cost.";
   var hasCost = safeUrl(s.stickerSource) || srcFor(s, /cost|attendance|tuition/i).length;
   var hasMerit = s.noMerit || safeUrl(s.meritSource) || srcFor(s, /merit|scholar|award/i).length;
-  if (!hasCost || !hasMerit) return "Source link not recorded yet.";
-  if (!s.verified) return "Verification date not recorded.";
-  if (daysUntil(s.verified) < -365) return "Last verified over a year ago.";
+  if (!hasCost || !hasMerit) return "We haven\u2019t recorded a source link for this school yet.";
+  if (!s.verified) return "We haven\u2019t recorded when these numbers were checked.";
+  if (daysUntil(s.verified) < -365) return "These numbers were last checked over a year ago.";
   return "";
 }
 
@@ -496,6 +520,7 @@ function shell(){
   tabs.forEach(function(x){ t += '<button class="tab' + (x[0]==="admin"?" admin":"") + '" role="tab" data-tab="' + x[0] + '" aria-selected="' + (S.tab===x[0]) + '">' + x[1] +
     (x[0]==="picks" ? '<span class="tabcount" id="picktabcount">' + (S.picks.length ? ' (' + S.picks.length + ')' : '') + '</span>' : '') + '</button>'; });
   t += '</nav><button class="toplink" data-tab="about" aria-current="' + (S.tab === "about" ? 'page' : 'false') + '">About</button></div></header>';
+  if (S.demo) t += '<div class="demobar"><div class="wrap demobar-row"><span>You\u2019re looking at an example student: a New Jersey senior with a 3.7 GPA, a 1350 SAT, and a $45,000 yearly budget. Nothing here is saved.</span><button class="btn" id="enddemo">Use my own info</button></div></div>';
   if (S.tab !== "about") {
     var pubs = META.counts.publics;
     t += '<section class="profile" aria-label="Your numbers"><div class="wrap profile-row">' +
@@ -508,14 +533,14 @@ function shell(){
       '</select></div>' +
       '<p class="note">Your numbers stay on this device. ' +
         (S.profile.state
-          ? 'Public colleges in ' + esc(S.profile.state) + ' are priced in-state; everywhere else is out-of-state.'
+          ? 'Public colleges in ' + esc(S.profile.state) + ' use in-state prices. Everywhere else uses out-of-state prices.'
           : (pubs ? '<b>Add your home state</b> so the ' + pubs + ' public college' + (pubs === 1 ? '' : 's') + ' are priced correctly. Until then they show the higher out-of-state cost.' : '')) +
       '</p></div></section>';
   }
   t += '<main><div class="wrap"><div id="view"></div></div></main><footer><div class="wrap foot">' +
        '<div><h4>MeritMatch</h4><p>Built by Frank Steelman and Sydney Halliday, students at Ocean City High School in Ocean City, New Jersey.</p>' +
        '<p><button class="btn ghost" data-tab="about">About us</button>' + (requestLink() ? ' ' + requestLink() : '') + (feedbackLink() ? ' ' + feedbackLink() : '') + '</p></div>' +
-       '<div><p>Estimates based on published college figures and the information you enter. Not a guarantee of admission, scholarships, or your final bill.</p><p>Your entries stay on this device. We count visits anonymously, with no cookies or personal data.</p>' +
+       '<div><p>These are estimates built from each college\u2019s published numbers and what you enter. They don\u2019t guarantee admission, a scholarship, or your final bill.</p><p>Your entries stay on this device. We count visits anonymously, with no cookies or personal data.</p>' +
        (META.settings.updated ? '<p>Data last published ' + esc(fmtDate(META.settings.updated)) + '.</p>' : '') + '</div></div></footer>';
   app.innerHTML = t;
   view();
@@ -540,7 +565,7 @@ function view(){
 /* ---------- tab 0: pick your schools ---------- */
 function picksView(){
   var h = '<h1>Pick the schools you want to compare</h1>' +
-    '<p class="lede">Choose up to ' + MAX_PICKS + ' colleges. What you\u2019d pay and Your chances are built from this list only, so you see your own shortlist instead of everything at once. Change it whenever you like. It stays on this device.</p>';
+    '<p class="lede">Choose up to ' + MAX_PICKS + ' colleges. \u201cWhat you\u2019d pay\u201d and \u201cYour chances\u201d only use this list, so you see your own shortlist instead of every school at once. You can change it anytime, and it\u2019s saved on this device.</p>';
   if (!META.index.length) return h + '<div class="empty">No schools have been added yet. Check back soon.</div>';
   h += '<div class="pickbar">' +
     '<div class="field" style="flex:1 1 240px"><label for="p-q">Search</label><input id="p-q" type="search" data-pq="1" autocomplete="off" placeholder="Name or state" value="' + esc(S.pickQuery) + '"></div>' +
@@ -548,7 +573,8 @@ function picksView(){
     psel("Public or private","control",["Any","Public","Private"]) + '</div>';
   h += '<div class="pickstatus"><span id="pickcount">' + esc(pickCountText()) + '</span><span class="btnrow">' +
     '<button class="btn ghost" id="clearpicks"' + (S.picks.length ? '' : ' disabled') + '>Clear all</button>' +
-    '<button class="btn" id="seeresults"' + (S.picks.length ? '' : ' disabled') + '>See results</button></span></div>';
+    '<button class="btn" id="seeresults"' + (S.picks.length ? '' : ' disabled') + '>See results</button></span></div>' +
+    '<p class="small pickhint" id="pickhint"' + (S.picks.length ? ' hidden' : '') + '>Pick at least one school to see results, or <button type="button" class="linkbtn" id="startdemo">see an example student</button> first.</p>';
   h += '<div class="picklist" id="picklist">' + pickRows() + '</div>';
   h += '<div class="btnrow" style="margin-top:16px">' + requestLink() + '</div>';
   return h;
@@ -633,11 +659,11 @@ function meritView(){
       h += '<div class="ldetail"><dl><dt>Cost of attendance</dt><dd>' + money(sc) + (s.year ? ' (' + esc(s.year) + ')' : '') + (residencyLabel(s) ? ' \u00b7 ' + esc(residencyLabel(s)) : '') + '</dd>';
       if (s.control === "Public" && s.stickerIn != null && s.sticker != null && s.stickerIn !== s.sticker)
         h += '<dt>Other residency</dt><dd style="font-weight:400">' + (isResident(s) ? money(s.sticker) + ' if you lived outside ' + esc(s.state) : money(s.stickerIn) + ' for ' + esc(s.state) + ' residents') + '</dd>';
-      if (s.stickerNote) h += '<dt></dt><dd style="font-weight:400">' + esc(s.stickerNote) + '</dd>';
+      if (s.stickerNote) h += '<dt></dt><dd style="font-weight:400">' + (s.stickerNote.length > 160 ? '<details class="costnote"><summary>How this cost adds up</summary>' + esc(s.stickerNote) + '</details>' : esc(s.stickerNote)) + '</dd>';
       var mr = r.merit || {};
       if (s.noMerit) h += '<dt>Merit</dt><dd>No merit scholarships</dd>';
       else if (mr.mode === "tiers") h += '<dt>Your merit</dt><dd>' + (mr.best.amount ? money(mr.best.amount) + ' / yr (' + esc(mr.best.name) + (s.tiersAutomatic ? ', automatic' : ', if awarded') + ')' : 'Below the published tiers') + '</dd>';
-      else h += '<dt>Merit range</dt><dd>' + (mr.max ? money(mr.min) + '\u2013' + money(mr.max) + ' / yr' : 'Not entered') + '</dd>';
+      else h += '<dt>Merit range</dt><dd>' + (mr.max ? money(mr.min) + '\u2013' + money(mr.max) + ' / yr' : 'Not published') + '</dd>';
       if (r.kind === "maybe") h += '<dt>To clear budget</dt><dd>' + money(r.threshold) + '+ in merit per year</dd>';
       h += '<dt>Type</dt><dd>' + esc([s.control, s.size, s.setting].filter(Boolean).join(", ")) + '</dd></dl>';
       h += '<div>';
@@ -658,14 +684,14 @@ function meritView(){
       } else {
         h += '<p style="margin:6px 0 4px">Cost: ' + (safeUrl(s.stickerSource) ? '<a href="' + esc(s.stickerSource) + '" target="_blank" rel="noopener">official source</a>' : 'not recorded') + '<br>Merit: ' + (s.noMerit ? 'n/a' : (safeUrl(s.meritSource) ? '<a href="' + esc(s.meritSource) + '" target="_blank" rel="noopener">official source</a>' : 'not recorded')) + '</p>';
       }
-      h += '<p class="small" style="margin:0 0 4px">Verified: ' + (s.verified ? esc(fmtDate(s.verified)) + (s.reviewer ? ' \u00b7 ' + esc(s.reviewer) : '') + (s.verificationNote ? '. ' + esc(s.verificationNote) : '') : 'not yet') + '</p>';
-      if (rv) h += '<p class="flagtxt" style="margin:0">Check before relying on this: ' + esc(rv) + '</p>';
+      h += '<p class="small" style="margin:0 0 4px">' + (s.verified ? 'Last checked ' + esc(fmtDate(s.verified)) + '.' + (/cross-checked|audited/i.test(s.reviewer || '') ? ' We checked every figure twice against the college\u2019s own pages.' : '') : 'These numbers haven\u2019t been checked yet.') + '</p>';
+      if (rv) h += '<p class="flagtxt" style="margin:0">Double-check this: ' + esc(rv) + '</p>';
       h += '</div></div>';
     }
     h += '</div>';
   });
   h += '</div></div>';
-  h += '<aside>' + deadlinePanel() + '<div class="panel" style="margin-top:16px"><h3>Missing a school?</h3><p class="small" style="margin-bottom:10px">Tell us which colleges are on your list and we\u2019ll verify them next.</p>' + (requestLink() || '<p class="small">Requests open soon.</p>') + '</div>' +
+  h += '<aside>' + deadlinePanel() + '<div class="panel" style="margin-top:16px"><h3>Missing a school?</h3><p class="small" style="margin-bottom:10px">Tell us which colleges you\u2019re looking at, and we\u2019ll add them next.</p>' + (requestLink() || '<p class="small">Requests open soon.</p>') + '</div>' +
     (feedbackLink() ? '<div class="panel" style="margin-top:16px"><h3>How did this go?</h3><p class="small" style="margin-bottom:10px">Two minutes of feedback helps us fix what\u2019s confusing.</p>' + feedbackLink() + '</div>' : '') + '</aside></div>';
   return h;
 }
@@ -681,11 +707,11 @@ function deadlineList(){
 }
 function deadlinePanel(){
   var list = deadlineList();
-  var h = '<div class="panel"><h3>Deadlines that protect money</h3>';
+  var h = '<div class="panel"><h3>Upcoming money deadlines</h3>';
   if (!list.length) return h + '<p class="small">No upcoming deadlines recorded.</p></div>';
   h += '<ul class="dl-list">' + list.slice(0,8).map(function(x){ return '<li class="' + (daysUntil(x.d) <= 30 ? 'dl-soon' : '') + '"><span class="dl-date">' + fmtDate(x.d).replace(/, \d{4}$/,"") + '</span><span><b>' + esc(x.s) + '</b><br>' + esc(x.t) + '</span></li>'; }).join("") + '</ul>';
   h += '<button class="btn" id="icsdl" style="margin-top:12px;width:100%">Add all ' + list.length + ' to my calendar</button>' +
-       '<p class="small" style="margin-top:6px">One file for Apple, Google or Outlook Calendar, with reminders 2 weeks and 2 days before each date.' +
+       '<p class="small" style="margin-top:6px">It\u2019s one file for Apple, Google, or Outlook Calendar, and it reminds you 2 weeks and 2 days before each date.' +
        (list.length > 8 ? ' Includes the ' + (list.length - 8) + ' later dates not shown here.' : '') + '</p></div>';
   return h;
 }
@@ -780,16 +806,16 @@ function aboutView(){
     (TEAM_PHOTO ? '<img class="about-photo" src="' + esc(TEAM_PHOTO) + '" alt="Frank Steelman and Sydney Halliday" width="440" height="330" onerror="this.remove()">' : '') +
     '<div><h2 style="margin-top:0">Who we are</h2>' +
     '<p>We\u2019re Frank Steelman and Sydney Halliday, students at Ocean City High School in Ocean City, New Jersey. We built MeritMatch as our DECA project, and as a real tool for families like ours.</p>' +
-    '<p>A lot of families earn too much to qualify for need-based aid, but not enough to pay a college\u2019s full price of $80,000 or $90,000 a year. For them, merit scholarships decide what college really costs. That information is spread across hundreds of college websites, and every school words it differently. MeritMatch puts it in one place: what you\u2019d likely pay, which scholarships you could go after, and when they\u2019re due.</p></div></div>';
+    '<p>A lot of families earn too much to qualify for need-based aid, but not enough to pay a college\u2019s full price of $80,000 or $90,000 a year. For them, merit scholarships decide what college really costs. That information is spread across hundreds of college websites, and every school words it differently. MeritMatch puts it in one place, so you can see what you\u2019d likely pay, which scholarships to go after, and when they\u2019re due.</p></div></div>';
   h += '<h2>How we get the numbers</h2><ul class="about-list">' +
-    '<li><b>Only colleges\u2019 own websites.</b> Costs, scholarships, admit rates and SAT ranges come from each college\u2019s financial aid pages and its Common Data Set. Never from rankings or college-search sites.</li>' +
+    '<li><b>Only colleges\u2019 own websites.</b> Costs, scholarships, admit rates and SAT ranges come from each college\u2019s financial aid pages and its Common Data Set. We never use rankings or college-search sites.</li>' +
     '<li><b>Checked twice.</b> We gathered the figures for all ' + META.counts.schools + ' colleges with help from AI research tools, then ran a second, separate check of every figure against the page it came from.</li>' +
     '<li><b>Sources you can open.</b> Every school lists the exact pages its numbers came from, and anything still uncertain is shown as a note on that school.</li>' +
     (nOut ? '<li><b>Outside scholarships</b> (' + nOut + ' so far) link to each sponsor\u2019s own page, and we opened every link before adding it.</li>' : '') +
     '<li><b>Prices change every year.</b> Always confirm a number on the college\u2019s site before you rely on it.</li></ul>';
-  h += '<h2>What MeritMatch isn\u2019t</h2><p>It\u2019s an estimate, not a guarantee. Your real price is in your financial aid award letter. "Your chances" shows where your SAT falls among each college\u2019s admitted students. That\u2019s statistical positioning, not a prediction of whether you\u2019ll get in.</p>';
+  h += '<h2>What MeritMatch isn\u2019t</h2><p>It\u2019s an estimate, not a guarantee. Your real price is in your financial aid award letter. "Your chances" compares your SAT with each college\u2019s admitted students. It shows where you stand, but it can\u2019t predict whether you\u2019ll get in.</p>';
   h += '<h2>Your privacy</h2><p>There are no accounts. What you type (your GPA, SAT, budget, activities and school list) stays in your browser on this device, and we never see it. We count visits anonymously, with no cookies and no personal data.</p>' +
-    '<p>If we sent you a beta link, it ends in a short code (like ?b=07). Your device remembers it so we can count how our beta families use MeritMatch, for example how many saw their costs. We keep the list of which family has which code ourselves; it never goes into our visit counts.</p>';
+    '<p>If we sent you a beta link, it ends in a short code (like ?b=07). Your device remembers it so we can count how our beta families use MeritMatch, for example how many saw their costs. We keep the list of which family has which code ourselves. It never goes into our visit counts.</p>';
   h += '<h2>Get in touch</h2><p>Is a college you\u2019re looking at missing? Tell us and we\u2019ll add it next.' + (feedbackLink() ? ' Tried MeritMatch? We\u2019d love to hear what worked and what didn\u2019t.' : '') + '</p><div class="btnrow">' + (requestLink() || '') + feedbackLink() + '<button class="btn" data-tab="picks">Start with your schools</button></div>';
   if (META.settings.updated) h += '<p class="small" style="margin-top:22px">Data last published ' + esc(fmtDate(META.settings.updated)) + '.</p>';
   return h + '</div>';
@@ -800,7 +826,7 @@ function chanceView(){
   var sat = num(S.profile.sat);
   if (!S.picks.length) return pickGate("Where your SAT puts you", "this view");
   var mine = pickedSchools();
-  var h = '<h1>Where your SAT puts you</h1><p class="lede">Your score against each college\u2019s middle 50% of admitted students. This is statistical positioning, not a prediction. Essays, activities, and recommendations matter too.</p>';
+  var h = '<h1>Where your SAT puts you</h1><p class="lede">This compares your SAT with the middle 50% of students each college admitted. It shows where you stand, not whether you\u2019ll get in. Essays, activities, and recommendations matter too.</p>';
   if (!sat) h += '<div class="notice">Enter your SAT score above to see where you land.</div>';
   var lo = 1000, hi = 1600, p = function(n){ return Math.max(0, Math.min(100, (n - lo) / (hi - lo) * 100)); };
   var withData = mine.filter(function(s){ return satRange(s); });
@@ -819,7 +845,7 @@ function chanceView(){
     }
     h += '<div class="crow"><div class="lname">' + esc(s.name) + '<span class="small">' + (s.admitRate != null ? s.admitRate + '% admitted \u00b7 ' : '') + esc(satText(s)) + (function(){ var a = srcFor(s, /admit|sat|admission/i)[0]; return a ? ' \u00b7 <a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.page || 'source') + '</a>' : ''; })() + '</span></div><div class="range" aria-hidden="true"><div class="base"></div><div class="mid" style="left:' + p(r.lo) + '%;width:' + (p(r.hi) - p(r.lo)) + '%' + (r.kind === "sections" ? ';border-style:dashed' : '') + '"></div>' + (sat ? '<div class="you" style="left:' + p(sat) + '%"></div>' : '') + '</div><span class="verdict ' + cls + '">' + label + '</span></div>';
   });
-  if (anyEst) h += '<p class="small" style="margin-top:14px">Dashed bars are estimates: those colleges publish Reading & Writing and Math scores separately, not a total, so the total range is the two section ranges added together, which runs a little wider than the college\u2019s true middle 50%.</p>';
+  if (anyEst) h += '<p class="small" style="margin-top:14px">Dashed bars are estimates. Those colleges publish Reading and Writing and Math scores separately, so we added the two ranges together. That total runs a little wider than the college\u2019s real middle 50%.</p>';
   if (without.length) h += '<p class="small" style="margin-top:14px">Ranges not added yet for: ' + esc(without.map(function(s){ return s.name; }).join(", ")) + '.</p>';
   return h;
 }
@@ -851,16 +877,16 @@ function ecScore(acts){
 function ecWhy(d, v, top){
   var hi = v >= 7, mid = v >= 4;
   var m = {
-    Leadership: hi ? "You hold real responsibility in at least one activity." : mid ? "You have some responsibility. A titled role or something you started would strengthen this." : "No leadership roles yet. Officer roles, captaincies, or starting something count most.",
-    Service: hi ? "Sustained service over multiple years." : mid ? "Some service. Colleges look for steady commitment over time, not one-off hours." : "Little ongoing community service on your list.",
-    Depth: hi ? "You\u2019ve stuck with activities for years and gone deep." : mid ? "Some staying power. More years in your main activity would show commitment." : "Mostly short-term activities so far.",
+    Leadership: hi ? "You hold real responsibility in at least one activity." : mid ? "You have some responsibility. A titled role or something you started would strengthen this." : "You don\u2019t have a leadership role yet. Officer roles, captain spots, or starting something count the most.",
+    Service: hi ? "You\u2019ve done steady service over several years." : mid ? "You have some service. Colleges look for steady commitment over time, not one-off hours." : "Your list doesn\u2019t show much ongoing community service.",
+    Depth: hi ? "You\u2019ve stuck with activities for years and gone deep." : mid ? "You\u2019ve stuck with some activities. More years in your main one would show commitment." : "Most of your activities are short-term so far.",
     Spike: hi ? "Your activities point clearly toward " + (top || "one area") + "." : mid ? "There\u2019s a theme forming around " + (top || "one area") + ". Recognition there would sharpen it." : "Your activities are spread out without a clear focus area.",
-    Rarity: hi ? "You have recognition beyond your school." : mid ? "Some recognition. Regional or state-level results stand out more." : "No awards or uncommon achievements listed yet."
+    Rarity: hi ? "You have recognition beyond your school." : mid ? "You have some recognition. Regional or state results stand out more." : "You haven\u2019t listed any awards or uncommon achievements yet."
   };
   return m[d];
 }
 function ecView(){
-  var h = '<h1>What your activities say, and what\u2019s missing</h1><p class="lede">Add each activity once. We score five things admissions readers look for, then point you to local programs for your weakest areas.</p>';
+  var h = '<h1>What your activities show</h1><p class="lede">Add each activity once. We score five things admissions readers look for, then point you to local programs for your weakest areas.</p>';
   h += '<div class="acts">';
   S.acts.forEach(function(a,i){
     h += '<div class="act"><div class="field"><label>Activity</label><input data-act="' + i + '" data-k="name" value="' + esc(a.name) + '" placeholder="e.g. Varsity tennis"></div>' +
@@ -878,14 +904,14 @@ function ecView(){
   DIMS.forEach(function(d){ h += '<div class="dim' + (weak.indexOf(d) > -1 ? ' weak' : '') + '"><b>' + d + '</b><div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + sc[d] + '" aria-label="' + d + '"><i style="width:' + sc[d]*10 + '%"></i></div><span>' + sc[d] + '/10</span><div class="why">' + esc(ecWhy(d, sc[d], sc._top)) + '</div></div>'; });
   h += '</div>';
   if (weak.length) {
-    h += '<h2>Close the gap: ' + weak.join(" and ").toLowerCase() + '</h2>';
+    h += '<h2>Local programs for ' + weak.join(" and ").toLowerCase() + '</h2>';
     var okey = weak.join(","), cached = S._opps[okey];
     h += '<div id="opplist">' + (cached ? oppsHtml(cached) : loadingHtml("local programs")) + '</div>';
     if (!cached) Promise.resolve().then(function(){
       api("opportunities", { dims: okey }).then(function(r){ S._opps[okey] = r.items; var el = document.getElementById("opplist"); if (el) el.innerHTML = oppsHtml(r.items); },
         function(){ var el = document.getElementById("opplist"); if (el) el.innerHTML = netError(); });
     });
-  } else h += '<p style="margin-top:16px">No weak areas by this rubric. Keep deepening what you already do.</p>';
+  } else h += '<p style="margin-top:16px">Nothing looks weak by these rules. Keep going deeper in what you already do.</p>';
   h += '<p class="small" style="margin-top:18px">Scores come from fixed rules, not a judgment of you. They\u2019re a starting point for planning.</p>';
   return h;
 }
@@ -898,7 +924,7 @@ function sel(label, opts, val, i, key){ return '<div class="field"><label>' + la
 /* ---------- tab 4: fit ---------- */
 function fitView(){
   var F = S.fit, b = num(S.profile.budget) || 0;
-  var h = '<h1>Find colleges that fit</h1><p class="lede">This searches every school in MeritMatch, not just the ones you picked, so you can find colleges you didn\u2019t know about. Region and public/private narrow the list; the rest raise or lower each school\u2019s match. Add any of them to your list.</p>';
+  var h = '<h1>Find colleges that fit</h1><p class="lede">This searches every school in MeritMatch, not just the ones you picked, so you can find colleges you didn\u2019t know about. Region and public or private narrow the list. The other choices raise or lower each school\u2019s match, and you can add any of them to your list.</p>';
   h += '<div class="notice" id="fitfull"' + (S.picks.length >= MAX_PICKS ? '' : ' style="display:none"') + '>Your list is full at ' + MAX_PICKS + ' schools. Remove one under Your schools before adding another.</div>';
   h += '<div class="fitform">' + fsel("Region","region",["Any"].concat(REGIONS)) + fsel("Public or private","control",["Any","Public","Private"]) + fsel("Size","size",["Any"].concat(SIZES)) + fsel("Setting","setting",["Any"].concat(SETTINGS)) + fsel("Intended field","field",["Any"].concat(FIELDS)) + '</div>';
   var params = { region: F.region, control: F.control, size: F.size, setting: F.setting, field: F.field, budget: b, gpa: S.profile.gpa, sat: S.profile.sat, state: S.profile.state };
@@ -929,6 +955,8 @@ app.addEventListener("click", function(e){
   if (t.dataset.tab) { S.tab = t.dataset.tab; track("tab: " + S.tab); shell(); return; }
   if (t.dataset.choose) { togglePick(t.dataset.choose); return; }
   if (t.id === "clearpicks") { S.picks = []; savePicks(); syncPickUI(); toast("Cleared your school list."); return; }
+  if (t.id === "startdemo") { startDemo(); return; }
+  if (t.id === "enddemo") { endDemo(); return; }
   if (t.id === "seeresults") { S.tab = "merit"; track("see results"); shell(); return; }
   if (t.id === "icsdl") { var dl = deadlineList(); if (dl.length) { downloadIcs(dl); track("calendar download"); toast("Saved " + dl.length + " deadlines. Open the file to add them to your calendar."); } return; }
   if (t.dataset.sics != null) { var it = (S._schShown||[])[Number(t.dataset.sics)]; if (it) { downloadIcs([{d:it.deadline, t:it.name, s:it.sponsor, u:it.url}], "scholarship-deadline.ics"); track("calendar: one scholarship"); toast("Saved. Open the file to add it to your calendar."); } return; }
