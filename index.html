@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MeritMatch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#14284B">
+<meta name="apple-mobile-web-app-title" content="MeritMatch">
+<script data-goatcounter="https://frankiesteels.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style id="mm-style">
+:root{
+  --ink:#14284B; --ink-2:#3F5170; --muted:#66748B; --paper:#FFFFFF; --bg:#FFFFFF; --wash:#EDF1F7; --line:#DCE2EC;
+  --brand:#14284B; --brand-2:#1E3A66; --on-brand:#FFFFFF; --accent:#E8702A; --accent-ink:#B8531A;
+  --under:#22774F; --under-bg:#E2F3EA; --maybe:#94660F; --maybe-bg:#FBF0D9; --award:#2F5BB7; --award-bg:#E5ECFA; --pin:#0F6E56;
+  --over:#B23B32; --over-bg:#FAE4E1; --merit:#8FCBB3; --budget:#E8702A; --focus:#2F6FDB;
+  --font:"Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --display:"Nunito", "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+/* Always light (Frank, Dec 8 2026): the page stays white even when the device is in dark mode. */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+a{color:var(--award);text-underline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{background:var(--brand);color:var(--on-brand);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+.top-row{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:900;font-size:21px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand-mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;flex:none;display:grid;place-items:center;font-size:17px;font-weight:900;line-height:1}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.toplink{background:none;border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.toplink:hover,.toplink[aria-current="page"]{background:#fff;color:var(--brand);border-color:#fff}
+.about{max-width:760px}
+.about-who{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:28px;align-items:start;margin-top:22px}
+.about-who.nophoto{grid-template-columns:1fr}
+.about-photo{width:100%;max-width:420px;height:auto;border-radius:14px;display:block;object-fit:cover;aspect-ratio:4/3}
+.about-list{padding-left:20px;margin:0 0 12px;max-width:68ch}
+.about-list li{margin-bottom:8px}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;padding:19px 12px 15px;font-weight:700;font-size:15px;color:rgba(255,255,255,.72);cursor:pointer;border-bottom:4px solid transparent;white-space:nowrap}
+.tab:hover{color:#fff}
+.tab[aria-selected="true"]{color:#fff;border-bottom-color:var(--accent)}
+.tab.admin{color:#FFC9A6}
+.profile{background:var(--paper);border-bottom:1px solid var(--line)}
+.profile-row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;padding-top:12px;padding-bottom:12px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label,.flabel{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.field input,.field select,.field textarea{background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--award);outline:none;box-shadow:0 0 0 3px var(--award-bg)}
+.field input[type=number]{width:110px}
+.profile .note{font-size:13px;color:var(--muted);margin-left:auto;max-width:300px}
+main{padding:28px 0 56px}
+#view{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:30px 32px 34px;box-shadow:0 1px 2px rgba(20,40,75,.05),0 8px 24px rgba(20,40,75,.05)}
+h1,h2,h3{font-family:var(--display);color:var(--ink)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;font-weight:900;max-width:24ch}
+h1::after{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--accent);margin-top:12px}
+h2{font-size:21px;font-weight:800;margin:32px 0 10px}
+h3{font-size:16.5px;font-weight:800;margin:0}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--ink-2);font-size:17px;max-width:62ch}
+.small{font-size:13.5px;color:var(--muted)}
+.btn{border:1.5px solid var(--brand-2);background:var(--brand-2);color:#fff;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.btn.accent{background:var(--accent);border-color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.warn{background:transparent;border-color:var(--over);color:var(--over)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--ink-2);margin:18px 0 8px}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.sw-net{background:var(--ink)} .sw-merit{background:repeating-linear-gradient(135deg,var(--merit) 0 3px,transparent 3px 6px);border:1px solid var(--merit)} .sw-stick{border:1px solid var(--muted)} .legend i.sw-pin{width:3px;height:14px;vertical-align:-3px;background:var(--pin)} .sw-budget{width:2px!important;background:var(--budget);height:14px!important}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--brand-2);color:#fff;border-color:var(--brand-2)}
+/* ledger */
+.ledger{margin-top:10px;border-top:1px solid var(--line)}
+.lrow{border-bottom:1px solid var(--line)}
+.lhead{display:grid;grid-template-columns:minmax(150px,220px) 1fr 132px;gap:16px;align-items:center;padding:12px 0;cursor:pointer;width:100%;background:none;border:0;text-align:left}
+.lname{font-weight:700;line-height:1.25}
+.lname .small{display:block;font-weight:400}
+.track{position:relative;height:26px}
+.bar-stick{position:absolute;top:6px;height:14px;left:0;border:1px solid var(--muted);border-radius:2px;opacity:.55}
+.bar-net{position:absolute;top:6px;height:14px;left:0;background:var(--ink);border-radius:2px 0 0 2px}
+.bar-merit{position:absolute;top:6px;height:14px;background:repeating-linear-gradient(135deg,var(--merit) 0 3px,transparent 3px 6px);border:1px solid var(--merit)}
+.budget-line{position:absolute;top:0;bottom:0;width:2px;background:var(--budget)}
+.award-pin{position:absolute;top:1px;width:3px;height:24px;transform:translateX(-1.5px);background:var(--pin);border-radius:2px;box-shadow:0 0 0 1px var(--paper)}
+.verdict{font-size:12.5px;font-weight:700;border-radius:5px;padding:4px 8px;text-align:center;line-height:1.25}
+.v-under{background:var(--under-bg);color:var(--under)} .v-maybe{background:var(--maybe-bg);color:var(--maybe)}
+.v-award{background:var(--award-bg);color:var(--award)} .v-over{background:var(--over-bg);color:var(--over)} .v-none{background:var(--wash);color:var(--muted)}
+.ldetail{padding:4px 0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px}
+.ldetail dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.ldetail dt{color:var(--muted)} .ldetail dd{margin:0;font-weight:600}
+.ldetail ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.prov{font-size:13.5px;border-left:3px solid var(--line);padding-left:12px}
+.prov.warn{border-left-color:var(--maybe)}
+.flagtxt{color:var(--maybe);font-weight:600}
+.axis{display:grid;grid-template-columns:minmax(150px,220px) 1fr 132px;gap:16px;font-size:12px;color:var(--muted)}
+.axis .ticks{position:relative;height:16px}
+.axis .ticks span{position:absolute;transform:translateX(-50%)}
+.side{display:grid;grid-template-columns:1fr 300px;gap:36px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--wash)}
+.panel h3{margin-bottom:8px}
+.dl-list{list-style:none;margin:0;padding:0;font-size:14px}
+.dl-list li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.dl-list li:first-child{border-top:0}
+.dl-date{font-weight:700}
+.dl-soon .dl-date{color:var(--accent-ink)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--ink-2);background:var(--wash)}
+/* chance */
+.crow{display:grid;grid-template-columns:minmax(150px,220px) 1fr 120px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.range{position:relative;height:22px}
+.range .base{position:absolute;top:10px;left:0;right:0;height:2px;background:var(--line)}
+.range .mid{position:absolute;top:5px;height:12px;background:var(--wash);border:1px solid var(--muted);border-radius:3px}
+.range .you{position:absolute;top:1px;width:4px;height:20px;background:var(--budget);transform:translateX(-2px);border-radius:2px}
+.notice{background:var(--wash);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--ink-2);margin:12px 0 4px}
+/* EC */
+.acts{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.act{display:grid;grid-template-columns:1.5fr 1.3fr 1.45fr .55fr .6fr .95fr auto;gap:8px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:8px}
+.act .field input,.act .field select{width:100%}
+.dims{display:grid;gap:14px;margin-top:8px}
+.dim{display:grid;grid-template-columns:110px 1fr 40px;gap:12px;align-items:center}
+.dim .meter{height:10px;background:var(--wash);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.dim .meter i{display:block;height:100%;background:var(--ink)}
+.dim.weak .meter i{background:var(--budget)}
+.dim .why{grid-column:2 / 4;font-size:14px;color:var(--ink-2);margin-top:-6px}
+.opps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}
+.opp{border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;background:var(--paper)}
+.opp a{font-weight:700}
+.tagline{font-size:12.5px;color:var(--muted);margin-top:4px}
+/* fit */
+.fitform{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:16px 0}
+.fitlist{border-top:1px solid var(--line)}
+.fitrow{display:grid;grid-template-columns:64px 1fr 150px;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.pct{font-family:var(--display);font-size:25px;font-weight:900;color:var(--award)}
+/* admin */
+.admin-grid{display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:start}
+.alist{border:1px solid var(--line);border-radius:10px;max-height:560px;overflow:auto}
+.alist button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;cursor:pointer;font-size:14px}
+.alist button[aria-current="true"]{background:var(--wash);font-weight:700}
+.aform{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+.aform .wide{grid-column:1 / -1}
+.aform textarea{min-height:84px;width:100%}
+.aform input,.aform select{width:100%}
+.aform input[type=checkbox],.field input[type=checkbox]{width:auto;padding:0;margin:0 4px 0 0;vertical-align:-2px}
+.savebar{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--brand);color:#fff;border-radius:10px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:22px;flex-wrap:wrap}
+.savebar .btn{background:#fff;color:var(--brand);border-color:#fff}
+.subtabs{display:flex;gap:8px;margin:6px 0 18px;flex-wrap:wrap}
+.boot{padding:90px 16px;text-align:center;color:var(--muted);font-size:16px}
+.loading{padding:14px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--brand);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;z-index:50;max-width:90vw}
+footer{background:var(--brand);color:rgba(255,255,255,.78);padding:30px 0 36px;font-size:13.5px}
+footer a{color:#fff}
+footer .btn.ghost{color:#fff;border-color:rgba(255,255,255,.45);padding:6px 14px;margin-left:4px}
+.foot{display:grid;grid-template-columns:1.1fr 1fr;gap:20px 48px}
+.foot h4{font-family:var(--display);font-size:17px;font-weight:800;color:#fff;margin:0 0 6px}
+.foot p{margin:0 0 8px}
+@media (max-width:720px){ .foot{grid-template-columns:1fr} }
+.scrollx{overflow-x:auto}
+@media (max-width:820px){
+  .wrap{padding:0 16px}
+  .toplink{order:1;margin-left:auto}
+  nav.tabs{order:2;flex-basis:100%;margin-left:0}
+  .about-who{grid-template-columns:1fr}
+  #view{padding:22px 18px 26px;border-radius:14px}
+  main{padding:16px 0 40px}
+  .side,.admin-grid{grid-template-columns:1fr}
+  .lhead,.axis{grid-template-columns:1fr auto;gap:8px 12px}
+  .lhead .track,.axis .ticks{grid-column:1 / -1;grid-row:2}
+  .axis > div:first-child{display:none}
+  .crow{grid-template-columns:1fr auto}
+  .crow .range{grid-column:1 / -1;grid-row:2}
+  .act{grid-template-columns:1fr 1fr}
+  .act .field:first-child{grid-column:1 / -1}
+  .fitrow{grid-template-columns:56px 1fr}
+  .fitrow > :last-child{grid-column:2}
+  .profile .note{margin-left:0}
+}
+.pickbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:16px 0 12px}
+.pickbar .field{margin:0}
+.pickstatus{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.picklist{display:flex;flex-direction:column}
+.pickrow{display:grid;grid-template-columns:24px 1fr 150px;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 6px;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;font:inherit;color:inherit}
+.pickrow:hover:not(:disabled){background:var(--wash)}
+.pickrow:disabled{opacity:.42;cursor:not-allowed}
+.pickrow .pickbox{width:20px;height:20px;border:1.5px solid var(--line);border-radius:5px;background:var(--paper);position:relative}
+.pickrow.on .pickbox{background:var(--accent);border-color:var(--accent)}
+.pickrow.on .pickbox::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pickmain{display:flex;flex-direction:column;min-width:0}
+.pickmain .lname{font-weight:600}
+.pickcost{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;display:flex;flex-direction:column;gap:1px}
+.pickcost .small{font-weight:400}
+.srow{display:grid;grid-template-columns:78px 1fr auto;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.sdate{font-weight:700;font-size:15px;line-height:1.15}
+.sdate small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.sdate.soon,.sdate.soon small{color:var(--over)}
+.sdate.past,.sdate.none{color:var(--muted);font-weight:600}
+.samt{font-weight:700;margin-top:3px}
+.samt.long{font-weight:600;font-size:14.5px}
+.snote{font-size:14px;color:var(--muted);margin-top:4px;max-width:68ch}
+.snote .more{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;font-weight:600}
+.stag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:4px;vertical-align:2px;border:1px solid var(--line);color:var(--muted)}
+.stag.outside{border-color:var(--under);color:var(--under)}
+.stag.need{border-color:var(--maybe);color:var(--maybe)}
+.sacts{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.sacts a.pickadd{text-decoration:none}
+.schk{font-size:14px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+@media (max-width:640px){ .srow{grid-template-columns:64px 1fr} .sacts{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:flex-start} }
+.pickadd{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;color:inherit;font-family:inherit}
+.pickadd:hover:not(:disabled){border-color:var(--ink)}
+.pickadd.on{background:var(--under-bg);border-color:var(--under);color:var(--under)}
+.pickadd:disabled{opacity:.42;cursor:not-allowed}
+.tabcount{font-variant-numeric:tabular-nums}
+@media (max-width:720px){
+  .pickrow{grid-template-columns:24px 1fr;row-gap:4px}
+  .pickrow .pickcost{grid-column:2;text-align:left;flex-direction:row;gap:8px;align-items:baseline}
+  .pickstatus{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script id="mm-app">
+(function(){
+"use strict";
+// The college data lives on MeritMatch's server (api/index.py), not in this page. The page asks only
+// for what a visitor needs: the school index, their own list, one page of search results.
+var API = "https://meritmatch-api.vercel.app";   // set by scripts/build.py: "" when served by scripts/serve.py, the server's URL on the website
+var META = { settings:{}, counts:{ schools:0, publics:0, collegeAwards:0, outside:0 }, index:[] };
+var FULL = {};          // full records for the visitor's picked schools, keyed by lower-case name (null = not found)
+function api(route, params){
+  var qs = Object.keys(params || {}).filter(function(k){ return params[k] !== "" && params[k] != null && params[k] !== false; })
+    .map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+  var url = API + "/api/" + route + (qs ? "?" + qs : "");
+  var get = function(){ return fetch(url).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); };
+  // one quiet retry, so a brief server hiccup never reaches the visitor
+  return get().catch(function(){ return new Promise(function(ok){ setTimeout(ok, 700); }).then(get); });
+}
+
+var DIMS = ["Leadership","Service","Depth","Spike","Rarity"];
+var REGIONS = ["Mid-Atlantic","Northeast","South","Midwest","West"];
+var SIZES = ["Small","Medium","Large"];
+var SETTINGS = ["Urban","Suburban","Small town","Rural"];
+var FIELDS = ["Engineering","Business","Nursing","Sciences","Social sciences","Humanities","Arts"];
+var MAX_PICKS = 20;
+// Team photo for the About page: a file in src/public (copied beside index.html on the website).
+// Leave "" until there is one; the About page simply shows no photo.
+var TEAM_PHOTO = "";
+var STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
+var ACT_TYPES = ["Club or organization","Sport","Service / volunteering","Job or internship","Arts or music","Academic / research","Independent project","Family responsibility"];
+var ROLES = ["Member","Officer or captain","President or head","Founder"];
+var AWARDS = ["None","School","Regional","State","National"];
+
+/* ---------- utilities ---------- */
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function money(n){ if (n == null || isNaN(n)) return "\u2014"; return "$" + Math.round(n).toLocaleString("en-US"); }
+function k(n){ return n === 0 ? "$0" : "$" + Math.round(n/1000) + "K"; }
+function num(v){ if (v === "" || v == null) return null; var n = Number(String(v).replace(/[$,\s]/g,"")); return isNaN(n) ? null : n; }
+function uid(){ return "s" + Math.random().toString(36).slice(2,9); }
+function safeUrl(u){ u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
+function store(key, val){ try { if (val === undefined) { var r = localStorage.getItem("mm:" + key); return r ? JSON.parse(r) : null; } localStorage.setItem("mm:" + key, JSON.stringify(val)); } catch (e) { return null; } }
+function today(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function fmtDate(iso){ if (!iso) return ""; var p = iso.split("-"); var m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return m[Number(p[1])-1] + " " + Number(p[2]) + (p[0] ? ", " + p[0] : ""); }
+function daysUntil(iso){ var t = new Date(iso + "T12:00:00"); return Math.round((t - new Date()) / 86400000); }
+function toast(msg){ var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role","status"); t.textContent = msg; document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 3600); }
+
+/* ---------- state ---------- */
+var saved = store("profile") || {};
+/* Picks are stored by lower-cased NAME, not id: names are the identity key (see
+   docs/DATA_CONTRACT.md). boot() drops any stored pick whose school has left the dataset. */
+var savedPicks = (store("picks") || []).slice(0, MAX_PICKS);
+var S = {
+  tab: savedPicks.length ? "merit" : "picks",
+  picks: savedPicks, pickQuery: "", pickFilter: { region:"Any", control:"Any" },
+  profile: { gpa: saved.gpa != null ? saved.gpa : "", sat: saved.sat != null ? saved.sat : "", budget: saved.budget != null ? saved.budget : 65000,
+             state: saved.state != null ? saved.state : "" },
+  open: {}, meritFilter: "all",
+  acts: store("acts") || [ {name:"",type:ACT_TYPES[0],role:ROLES[0],years:1,hours:2,award:"None"} ],
+  fit: store("fit") || { region:"Any", control:"Any", size:"Any", setting:"Any", field:"Any" },
+  schol: Object.assign({ q:"", src:"all", min:0, sort:"deadline", mine:false, full:false, hidepast:true, hideneed:false }, store("schol") || {}), 
+  _fit: {}, _opps: {}, _schol: null, _schErr: false
+};
+
+/* ---------- picks ---------- */
+function pickKey(s){ return String((s && s.name) || s || "").toLowerCase(); }
+function isPicked(s){ return S.picks.indexOf(pickKey(s)) > -1; }
+function pickedSchools(){ return META.index.filter(isPicked).map(function(x){ return FULL[pickKey(x)]; }).filter(Boolean); }   // dataset order, so ties sort the same everywhere
+function missingPicks(){ return S.picks.filter(function(k){ return !(k in FULL); }); }
+function loadPicks(){
+  var need = missingPicks();
+  if (!need.length) return Promise.resolve();
+  if (S._loading) return S._loading;
+  S._loading = api("schools", { names: need.join("|") }).then(function(r){
+    (r.schools || []).forEach(function(s){ FULL[pickKey(s)] = s; });
+    need.forEach(function(k){ if (!(k in FULL)) FULL[k] = null; });
+    S._loading = null;
+  }, function(e){ S._loading = null; throw e; });
+  return S._loading;
+}
+function loadingHtml(what){ return '<p class="small loading">Loading ' + what + '…</p>'; }
+function netError(){ return '<div class="empty">Couldn’t reach MeritMatch’s college data. Check your connection and try again.<div class="btnrow" style="margin-top:12px"><button class="btn ghost" id="retryview">Try again</button></div></div>'; }
+function savePicks(){ store("picks", S.picks); }
+function pickCountText(){
+  var n = S.picks.length;
+  if (!n) return "None picked yet \u00b7 choose up to " + MAX_PICKS;
+  return n + " of " + MAX_PICKS + " picked" + (n >= MAX_PICKS ? " \u00b7 that\u2019s the maximum" : "");
+}
+// Anonymous usage counts (GoatCounter: no cookies, no personal data). Silently does nothing
+// when the counter script is absent, e.g. the offline copy or inside claude.ai.
+function track(name){
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: name, title: name, event: true}); } catch (e) {}
+  var b = BETA_EVENTS[name] || (name.indexOf("pick: ") === 0 ? "picked" : "");
+  if (b) betaTrack(b);
+}
+/* Beta families get a link with a short code (?b=07). The code is kept on this device and added to a
+   few key GoatCounter events (beta/07/results, ...), once per visit, so we can count how beta families
+   use the site. No names: which family has which code is kept in our own private spreadsheet. */
+var BETA = (function(){
+  var m = /[?&]b=([A-Za-z0-9]{1,8})(?:&|$)/.exec(location.search);
+  if (m) store("beta", m[1]);
+  return store("beta") || "";
+})();
+var BETA_EVENTS = { "see results":"results", "tab: merit":"results", "tab: schol":"scholarships", "tab: chance":"chances", "tab: ec":"activities",
+  "tab: fit":"fit", "calendar download":"calendar", "calendar: one scholarship":"calendar", "feedback":"feedback" };
+function betaTrack(evt){
+  if (!BETA) return;
+  try { if (sessionStorage.getItem("mm:bt:" + evt)) return; sessionStorage.setItem("mm:bt:" + evt, "1"); } catch (e) {}
+  var path = "beta/" + BETA + "/" + evt, tries = 0;
+  (function send(){   // the counter script loads async; wait up to 10 s for it
+    if (window.goatcounter && window.goatcounter.count) { try { window.goatcounter.count({path: path, title: path, event: true}); } catch (e) {} }
+    else if (++tries < 20) setTimeout(send, 500);
+  })();
+}
+if (BETA) {   // first visit ever on this device, every visit, and visits 6+ hours after the last one
+  var lastSeen = store("betaLast");
+  betaTrack(lastSeen ? "visit" : "first-visit");
+  if (lastSeen && Date.now() - lastSeen > 6 * 3600e3) betaTrack("came-back");
+  store("betaLast", Date.now());
+}
+function feedbackLink(){
+  var u = safeUrl(META.settings.feedbackUrl);
+  if (!u) return "";
+  return '<a class="btn ghost" href="' + esc(u.replace("{code}", encodeURIComponent(BETA || "none"))) + '" target="_blank" rel="noopener" data-feedback>Tell us what you think</a>';
+}
+function togglePick(name){
+  var key = pickKey(name), i = S.picks.indexOf(key);
+  if (i > -1) S.picks.splice(i, 1);
+  else if (S.picks.length >= MAX_PICKS) { toast("Your list is full at " + MAX_PICKS + " schools. Remove one before adding another."); return; }
+  else { S.picks.push(key); track("pick: " + name); loadPicks().catch(function(){}); }
+  savePicks();
+  syncPickUI();
+}
+/* Update the controls in place rather than re-rendering the list: re-rendering on
+   every toggle resets scroll position and drops keyboard focus mid-selection. */
+function syncPickUI(){
+  var full = S.picks.length >= MAX_PICKS, n = S.picks.length;
+  [].forEach.call(document.querySelectorAll(".pickrow"), function(el){
+    var on = isPicked(el.getAttribute("data-choose"));
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-checked", String(on));
+    el.disabled = !on && full;
+  });
+  [].forEach.call(document.querySelectorAll(".pickadd"), function(el){
+    var on = isPicked(el.getAttribute("data-choose"));
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-pressed", String(on));
+    el.disabled = !on && full;
+    el.textContent = on ? "\u2713 On your list" : "+ Add";
+    if (!on && full) el.title = "Your list is full"; else el.removeAttribute("title");
+  });
+  var c = document.getElementById("pickcount"); if (c) c.textContent = pickCountText();
+  var b = document.getElementById("seeresults"); if (b) b.disabled = !n;
+  var cl = document.getElementById("clearpicks"); if (cl) cl.disabled = !n;
+  var fn = document.getElementById("fitfull"); if (fn) fn.style.display = full ? "" : "none";
+  var e = document.getElementById("picktabcount"); if (e) e.textContent = n ? " (" + n + ")" : "";
+}
+function updatePickTab(){ syncPickUI(); }
+function pickGate(title, what){
+  return '<h1>' + title + '</h1><div class="empty">Pick up to ' + MAX_PICKS +
+    ' colleges first. ' + what.charAt(0).toUpperCase() + what.slice(1) + ' is built from just those.' +
+    '<div class="btnrow" style="margin-top:14px"><button class="btn" data-tab="picks">Pick your schools</button></div></div>';
+}
+
+/* ---------- residency ---------- */
+/* A public university charges residents of its own state far less than everyone
+   else \u2014 often $20\u2013$30K/yr less \u2014 so one cost figure per school is not enough.
+   `sticker` is the non-resident figure (and the only figure for a private school);
+   `stickerIn` is the in-state figure and applies only to public schools.
+   With no state entered we deliberately show the HIGHER non-resident number:
+   understating what a family will pay is the damaging error, not overstating it. */
+function isResident(s){
+  var st = String(S.profile.state || "").trim().toUpperCase();
+  return !!st && s.control === "Public" && String(s.state || "").trim().toUpperCase() === st;
+}
+function costOf(s){
+  if (isResident(s) && s.stickerIn != null) return s.stickerIn;
+  return s.sticker;
+}
+/* True when the viewer qualifies for in-state but nobody has recorded that figure,
+   so the non-resident number is standing in and is too high. */
+function costIsStale(s){ return isResident(s) && s.stickerIn == null && s.sticker != null; }
+function setHomeState(v){
+  if (S.profile.state === v) return;
+  S.profile.state = v; store("profile", S.profile);
+  /* shell(), not view(): the home-state prompt lives in the header, and every
+     public school's cost figure below it changes at the same time. */
+  shell();
+}
+function residencyLabel(s){
+  if (s.control !== "Public") return "";
+  if (!S.profile.state) return "out-of-state";
+  return isResident(s) ? (s.stickerIn != null ? "in-state" : "out-of-state figure") : "out-of-state";
+}
+
+/* ---------- SAT range ---------- */
+/* Some colleges publish only section scores (Reading & Writing, Math) in their Common Data Set,
+   not a composite. When there is no composite we add the section 25th percentiles and the section
+   75th percentiles to get an ESTIMATED total range. Percentiles do not add exactly, so the estimate is
+   a little wider than the college's true middle 50% \u2014 it is always labelled as an estimate. */
+function satRange(s){
+  if (s.sat25 && s.sat75) return { lo: s.sat25, hi: s.sat75, kind: "composite" };
+  if (s.satEbrw25 && s.satEbrw75 && s.satMath25 && s.satMath75)
+    return { lo: s.satEbrw25 + s.satMath25, hi: s.satEbrw75 + s.satMath75, kind: "sections" };
+  return null;
+}
+function satText(s){
+  var r = satRange(s); if (!r) return "";
+  if (r.kind === "composite") return "SAT " + r.lo + "\u2013" + r.hi;
+  return "SAT sections: Reading & Writing " + s.satEbrw25 + "\u2013" + s.satEbrw75 + ", Math " + s.satMath25 + "\u2013" + s.satMath75 + " (estimated total " + r.lo + "\u2013" + r.hi + ")";
+}
+
+/* ---------- merit engine ---------- */
+function tierList(s){ return (s.tiers || []).filter(function(t){ return t && t.amount; }); }
+function meritRange(s){
+  var gpa = num(S.profile.gpa), sat = num(S.profile.sat), tiers = tierList(s);
+  var topTier = tiers.reduce(function(m,t){ return Math.max(m, t.amount); }, 0);
+  if (!tiers.length || (gpa == null && sat == null)) {
+    var mn0 = s.meritMin || 0;
+    return { min: mn0, max: Math.max(s.meritMax || 0, mn0, topTier), mode: tiers.length ? "needs-profile" : "range" };
+  }
+  var meets = function(t){ return (t.gpa == null || (gpa != null && gpa >= t.gpa)) && (t.sat == null || (sat != null && sat >= t.sat)); };
+  var q = tiers.filter(meets);
+  var best = q.reduce(function(m,t){ return t.amount > m.amount ? t : m; }, {amount:0, name:""});
+  var next = tiers.filter(function(t){ return t.amount > best.amount; }).sort(function(a,b){ return a.amount - b.amount; })[0] || null;
+  var need = [];
+  if (next) { if (next.gpa != null && (gpa == null || gpa < next.gpa)) need.push("a " + next.gpa + " GPA"); if (next.sat != null && (sat == null || sat < next.sat)) need.push("a " + next.sat + " SAT"); }
+  return { min: s.tiersAutomatic ? best.amount : 0, max: best.amount, mode: "tiers", best: best, next: next, need: need, meets: meets };
+}
+function meritCalc(s, budget){
+  var st = costOf(s);
+  if (s.noMerit) return { kind:"none", label: st ? "No merit aid" : "No merit aid", low: st, high: st };
+  if (st == null) return { kind:"none", label:"Cost not added", low:null, high:null };
+  var m = meritRange(s);
+  var mn = m.min, mx = Math.max(m.max, mn);
+  var low = st - mx, high = st - mn;
+  var r = { low: low, high: high, threshold: st - budget, merit: m };
+  if (high <= budget) { r.kind = "under"; r.label = mx > 0 && st > budget ? "Under budget with merit" : "Under budget"; return r; }
+  if (low <= budget) { r.kind = "maybe"; r.label = "Clears with " + k(st - budget) + "+ merit"; return r; }
+  var named = (s.awards || []).filter(function(a){ return a.full || (a.amount && st - a.amount <= budget); });
+  if (named.length) { r.kind = "award"; r.label = "Needs a named award"; r.named = named; return r; }
+  r.kind = "over"; r.label = "Over budget"; return r;
+}
+function vClass(kind){ return {under:"v-under",maybe:"v-maybe",award:"v-award",over:"v-over",none:"v-none"}[kind] || "v-none"; }
+function srcFor(s, re){ return (s.sources || []).filter(function(x){ return re.test(x.figure || "") && safeUrl(x.url); }); }
+function needsReview(s){
+  if (s.flag) return s.flag;
+  if (costIsStale(s)) return "You\u2019d qualify for in-state tuition here, but the in-state cost hasn\u2019t been recorded yet, so this shows the higher out-of-state cost.";
+  var hasCost = safeUrl(s.stickerSource) || srcFor(s, /cost|attendance|tuition/i).length;
+  var hasMerit = s.noMerit || safeUrl(s.meritSource) || srcFor(s, /merit|scholar|award/i).length;
+  if (!hasCost || !hasMerit) return "Source link not recorded yet.";
+  if (!s.verified) return "Verification date not recorded.";
+  if (daysUntil(s.verified) < -365) return "Last verified over a year ago.";
+  return "";
+}
+
+/* ---------- shell ---------- */
+var app = document.getElementById("app");
+function shell(){
+  var tabs = [["picks","Your schools"],["merit","What you'd pay"],["schol","Scholarships"],["chance","Your chances"],["ec","Activity gaps"],["fit","Find your fit"]];
+  var t = '<header class="top"><div class="wrap top-row"><div class="brand"><span class="brand-mark" aria-hidden="true">M</span>MeritMatch</div><nav class="tabs" role="tablist" aria-label="Sections">';
+  tabs.forEach(function(x){ t += '<button class="tab' + (x[0]==="admin"?" admin":"") + '" role="tab" data-tab="' + x[0] + '" aria-selected="' + (S.tab===x[0]) + '">' + x[1] +
+    (x[0]==="picks" ? '<span class="tabcount" id="picktabcount">' + (S.picks.length ? ' (' + S.picks.length + ')' : '') + '</span>' : '') + '</button>'; });
+  t += '</nav><button class="toplink" data-tab="about" aria-current="' + (S.tab === "about" ? 'page' : 'false') + '">About</button></div></header>';
+  if (S.tab !== "about") {
+    var pubs = META.counts.publics;
+    t += '<section class="profile" aria-label="Your numbers"><div class="wrap profile-row">' +
+      fieldNum("gpa","Unweighted GPA",S.profile.gpa,"0.01","e.g. 3.80") +
+      fieldNum("sat","SAT score",S.profile.sat,"10","e.g. 1400") +
+      fieldNum("budget","Yearly budget",S.profile.budget,"1000","65000") +
+      '<div class="field"><label for="p-state">Home state</label><select id="p-state" data-profile="state">' +
+        '<option value=""' + (S.profile.state ? '' : ' selected') + '>Select\u2026</option>' +
+        STATES.map(function(x){ return '<option' + (S.profile.state === x ? ' selected' : '') + '>' + x + '</option>'; }).join("") +
+      '</select></div>' +
+      '<p class="note">Your numbers stay on this device. ' +
+        (S.profile.state
+          ? 'Public colleges in ' + esc(S.profile.state) + ' are priced in-state; everywhere else is out-of-state.'
+          : (pubs ? '<b>Add your home state</b> so the ' + pubs + ' public college' + (pubs === 1 ? '' : 's') + ' are priced correctly. Until then they show the higher out-of-state cost.' : '')) +
+      '</p></div></section>';
+  }
+  t += '<main><div class="wrap"><div id="view"></div></div></main><footer><div class="wrap foot">' +
+       '<div><h4>MeritMatch</h4><p>Built by Frank Steelman and Sydney Halliday, students at Ocean City High School in Ocean City, New Jersey.</p>' +
+       '<p><button class="btn ghost" data-tab="about">About us</button>' + (requestLink() ? ' ' + requestLink() : '') + (feedbackLink() ? ' ' + feedbackLink() : '') + '</p></div>' +
+       '<div><p>Estimates based on published college figures and the information you enter. Not a guarantee of admission, scholarships, or your final bill.</p><p>Your entries stay on this device. We count visits anonymously, with no cookies or personal data.</p>' +
+       (META.settings.updated ? '<p>Data last published ' + esc(fmtDate(META.settings.updated)) + '.</p>' : '') + '</div></div></footer>';
+  app.innerHTML = t;
+  view();
+}
+function fieldNum(id,label,val,step,ph){ return '<div class="field"><label for="p-' + id + '">' + label + '</label><input id="p-' + id + '" data-profile="' + id + '" type="number" inputmode="decimal" step="' + step + '" placeholder="' + ph + '" value="' + esc(val) + '"></div>'; }
+function view(){
+  var v = document.getElementById("view");
+  if ((S.tab === "merit" || S.tab === "chance") && missingPicks().length) {
+    v.innerHTML = loadingHtml("your schools");
+    loadPicks().then(function(){ if (S.tab === "merit" || S.tab === "chance") view(); }, function(){ v.innerHTML = netError(); });
+    return;
+  }
+  if (S.tab === "picks") v.innerHTML = picksView();
+  else if (S.tab === "merit") v.innerHTML = meritView();
+  else if (S.tab === "chance") v.innerHTML = chanceView();
+  else if (S.tab === "ec") v.innerHTML = ecView();
+  else if (S.tab === "fit") v.innerHTML = fitView();
+  else if (S.tab === "schol") { v.innerHTML = scholView(); if (!S._schol || S._schol.key !== scholKey()) refreshSchol(); }
+  else if (S.tab === "about") v.innerHTML = aboutView();
+}
+
+/* ---------- tab 0: pick your schools ---------- */
+function picksView(){
+  var h = '<h1>Pick the schools you want to compare</h1>' +
+    '<p class="lede">Choose up to ' + MAX_PICKS + ' colleges. What you\u2019d pay and Your chances are built from this list only, so you see your own shortlist instead of everything at once. Change it whenever you like. It stays on this device.</p>';
+  if (!META.index.length) return h + '<div class="empty">No schools have been added yet. Check back soon.</div>';
+  h += '<div class="pickbar">' +
+    '<div class="field" style="flex:1 1 240px"><label for="p-q">Search</label><input id="p-q" type="search" data-pq="1" autocomplete="off" placeholder="Name or state" value="' + esc(S.pickQuery) + '"></div>' +
+    psel("Region","region",["Any"].concat(REGIONS)) +
+    psel("Public or private","control",["Any","Public","Private"]) + '</div>';
+  h += '<div class="pickstatus"><span id="pickcount">' + esc(pickCountText()) + '</span><span class="btnrow">' +
+    '<button class="btn ghost" id="clearpicks"' + (S.picks.length ? '' : ' disabled') + '>Clear all</button>' +
+    '<button class="btn" id="seeresults"' + (S.picks.length ? '' : ' disabled') + '>See results</button></span></div>';
+  h += '<div class="picklist" id="picklist">' + pickRows() + '</div>';
+  h += '<div class="btnrow" style="margin-top:16px">' + requestLink() + '</div>';
+  return h;
+}
+function psel(label,key,opts){ return '<div class="field"><label for="pf-' + key + '">' + label + '</label><select id="pf-' + key + '" data-pfilter="' + key + '">' + opts.map(function(o){ return '<option' + (S.pickFilter[key]===o?' selected':'') + '>' + esc(o) + '</option>'; }).join("") + '</select></div>'; }
+function pickRows(){
+  var q = String(S.pickQuery || "").trim().toLowerCase(), F = S.pickFilter, full = S.picks.length >= MAX_PICKS;
+  var list = META.index.filter(function(s){
+    if (F.region !== "Any" && s.region !== F.region) return false;
+    if (F.control !== "Any" && s.control !== F.control) return false;
+    if (!q) return true;
+    return (String(s.name) + " " + String(s.state || "")).toLowerCase().indexOf(q) > -1;
+  });
+  /* Always alphabetical. Sorting picked rows to the top would make the list jump
+     under the cursor while you are selecting several in a row. */
+  list.sort(function(a,b){ return String(a.name) < String(b.name) ? -1 : 1; });
+  if (!list.length) return '<p class="small" style="padding:16px 0">No schools match that search. Try clearing it, or request a school below.</p>';
+  return list.map(function(s){
+    var on = isPicked(s), dis = !on && full;
+    var meta = [s.state, s.control, s.size, s.setting].filter(Boolean).join(" \u00b7 ");
+    return '<button type="button" class="pickrow' + (on ? ' on' : '') + '" data-choose="' + esc(s.name) + '" role="checkbox" aria-checked="' + on + '"' + (dis ? ' disabled' : '') + '>' +
+      '<span class="pickbox" aria-hidden="true"></span>' +
+      '<span class="pickmain"><span class="lname">' + esc(s.name) + '</span><span class="small">' + esc(meta) + '</span></span>' +
+      '<span class="pickcost">' + (costOf(s) != null ? money(costOf(s)) : '<span class="small">Cost not added</span>') +
+      (costOf(s) != null ? '<span class="small">' + esc([s.year, residencyLabel(s)].filter(Boolean).join(" \u00b7 ")) + '</span>' : '') + '</span></button>';
+  }).join("");
+}
+
+/* ---------- tab 1: merit ---------- */
+function requestLink(){
+  var u = safeUrl(META.settings.requestUrl);
+  if (u) return '<a class="btn ghost" href="' + esc(u) + '" target="_blank" rel="noopener">Request a school</a>';
+  if (META.settings.contactEmail) return '<a class="btn ghost" href="mailto:' + esc(META.settings.contactEmail) + '?subject=' + encodeURIComponent("MeritMatch school request") + '">Request a school</a>';
+  return "";
+}
+function meritView(){
+  var b = num(S.profile.budget) || 0;
+  if (!META.counts.schools) return '<h1>What you\u2019d actually pay</h1><div class="empty">No schools have been added yet. Check back soon.</div>';
+  if (!S.picks.length) return pickGate("What you\u2019d actually pay", "this comparison");
+  var schools = pickedSchools();
+  var rows = schools.map(function(s){ return { s:s, r: meritCalc(s,b) }; });
+  var counts = {under:0,maybe:0,award:0,over:0,none:0};
+  rows.forEach(function(x){ counts[x.r.kind]++; });
+  var order = {under:0,maybe:1,award:2,over:3,none:4};
+  rows.sort(function(a,c){ return (order[a.r.kind]-order[c.r.kind]) || ((a.r.low||9e9)-(c.r.low||9e9)); });
+  if (S.meritFilter !== "all") rows = rows.filter(function(x){ return x.r.kind === S.meritFilter; });
+  var maxS = Math.max.apply(null, schools.map(function(s){ return costOf(s) || 0; }).concat([b, 1]));
+  var scale = Math.ceil(maxS / 20000) * 20000;
+  var pct = function(n){ return Math.max(0, Math.min(100, n / scale * 100)); };
+  var works = counts.under + counts.maybe;
+  var h = '<div class="side"><div>';
+  h += '<h1>With a ' + money(b) + ' budget, ' + works + ' of your ' + schools.length + ' school' + (schools.length === 1 ? '' : 's') + ' could work.</h1>';
+  var one = function(n, a, b){ return n + ' ' + (n === 1 ? a : b); };
+  h += '<p class="lede">' + one(counts.under, 'fits', 'fit') + ' your budget outright, ' + one(counts.maybe, 'depends', 'depend') + ' on how much merit aid you\u2019re offered, and ' + one(counts.award, 'only works', 'only work') + ' with a competitive named scholarship.</p>';
+  var tiered = schools.filter(function(s){ return tierList(s).length; }).length;
+  if (tiered && num(S.profile.gpa) == null && num(S.profile.sat) == null) h += '<div class="notice">Add your GPA and SAT above to see the merit you\u2019d qualify for at ' + tiered + ' school' + (tiered === 1 ? '' : 's') + ' with published merit tiers.</div>';
+  h += '<div class="legend"><span><i class="sw-net"></i>Cost after the most merit</span><span><i class="sw-merit"></i>Range merit could cover</span><span><i class="sw-stick"></i>Full cost of attendance</span><span><i class="sw-budget"></i>Your budget</span><span><i class="sw-pin"></i>Cost after a named scholarship</span></div>';
+  var f = [["all","All"],["under","Under budget"],["maybe","Depends on merit"],["award","Named award"],["over","Over budget"]];
+  h += '<div class="filters" role="group" aria-label="Filter schools">' + f.map(function(x){ return '<button class="chip" data-mfilter="' + x[0] + '" aria-pressed="' + (S.meritFilter===x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
+  var ticks = ""; for (var t = 0; t <= scale; t += 20000) ticks += '<span style="left:' + pct(t) + '%">' + k(t) + '</span>';
+  h += '<div class="axis" aria-hidden="true"><div></div><div class="ticks">' + ticks + '</div><div></div></div>';
+  h += '<div class="ledger">';
+  if (!rows.length) h += '<p class="small" style="padding:14px 0">No schools in this group at your budget.</p>';
+  rows.forEach(function(x){
+    var s = x.s, r = x.r, open = !!S.open[s.id];
+    var track = '';
+    var sc = costOf(s);
+    if (sc != null) {
+      track += '<div class="bar-stick" style="width:' + pct(sc) + '%"></div>';
+      if (!s.noMerit) {
+        track += '<div class="bar-net" style="width:' + pct(r.low) + '%"></div>';
+        if (r.high > r.low) track += '<div class="bar-merit" style="left:' + pct(r.low) + '%;width:' + (pct(r.high) - pct(r.low)) + '%"></div>';
+        (s.awards || []).forEach(function(a){ var v = a.full ? 0 : (a.amount ? sc - a.amount : null); if (v != null) track += '<div class="award-pin" style="left:' + pct(Math.max(v,0)) + '%" title="' + esc(a.name) + '"></div>'; });
+      } else { track += '<div class="bar-net" style="width:' + pct(sc) + '%"></div>'; }
+    }
+    track += '<div class="budget-line" style="left:' + pct(b) + '%"></div>';
+    var rv = needsReview(s);
+    h += '<div class="lrow"><button class="lhead" data-toggle="' + s.id + '" aria-expanded="' + open + '"><span class="lname">' + esc(s.name) +
+         '<span class="small">' + (sc != null ? money(sc) + ' cost' + (residencyLabel(s) ? ' (' + esc(residencyLabel(s)) + ')' : '') : 'Cost not added') + (s.noMerit || sc == null ? '' : ' \u00b7 you\u2019d pay ' + (r.low === r.high ? money(r.low) : money(r.low) + '\u2013' + money(r.high))) + '</span></span>' +
+         '<span class="track" aria-hidden="true">' + track + '</span><span class="verdict ' + vClass(r.kind) + '">' + esc(r.label) + '</span></button>';
+    if (open) {
+      h += '<div class="ldetail"><dl><dt>Cost of attendance</dt><dd>' + money(sc) + (s.year ? ' (' + esc(s.year) + ')' : '') + (residencyLabel(s) ? ' \u00b7 ' + esc(residencyLabel(s)) : '') + '</dd>';
+      if (s.control === "Public" && s.stickerIn != null && s.sticker != null && s.stickerIn !== s.sticker)
+        h += '<dt>Other residency</dt><dd style="font-weight:400">' + (isResident(s) ? money(s.sticker) + ' if you lived outside ' + esc(s.state) : money(s.stickerIn) + ' for ' + esc(s.state) + ' residents') + '</dd>';
+      if (s.stickerNote) h += '<dt></dt><dd style="font-weight:400">' + esc(s.stickerNote) + '</dd>';
+      var mr = r.merit || {};
+      if (s.noMerit) h += '<dt>Merit</dt><dd>No merit scholarships</dd>';
+      else if (mr.mode === "tiers") h += '<dt>Your merit</dt><dd>' + (mr.best.amount ? money(mr.best.amount) + ' / yr (' + esc(mr.best.name) + (s.tiersAutomatic ? ', automatic' : ', if awarded') + ')' : 'Below the published tiers') + '</dd>';
+      else h += '<dt>Merit range</dt><dd>' + (mr.max ? money(mr.min) + '\u2013' + money(mr.max) + ' / yr' : 'Not entered') + '</dd>';
+      if (r.kind === "maybe") h += '<dt>To clear budget</dt><dd>' + money(r.threshold) + '+ in merit per year</dd>';
+      h += '<dt>Type</dt><dd>' + esc([s.control, s.size, s.setting].filter(Boolean).join(", ")) + '</dd></dl>';
+      h += '<div>';
+      if (s.meritNote) h += '<p style="font-size:14px">' + esc(s.meritNote) + '</p>';
+      var tl = tierList(s);
+      if (tl.length && !s.noMerit) {
+        h += '<h3>Merit tiers</h3><ul>' + tl.slice().sort(function(a,b){ return b.amount - a.amount; }).map(function(x){ var ok = mr.mode === "tiers" && mr.meets(x); return '<li' + (ok ? ' style="font-weight:700"' : '') + '>' + esc(x.name) + ': ' + [x.gpa != null ? x.gpa + '+ GPA' : '', x.sat != null ? x.sat + '+ SAT' : ''].filter(Boolean).join(', ') + ' \u2192 ' + money(x.amount) + ' / yr' + (ok ? ' (you qualify)' : '') + '</li>'; }).join("") + '</ul>';
+        if (mr.mode === "tiers" && mr.next && mr.need.length) h += '<p style="font-size:14px;margin-top:6px"><b>Next tier:</b> ' + esc(mr.need.join(" and ")) + ' would reach ' + esc(mr.next.name) + ' (' + money(mr.next.amount) + ' / yr)' + (sc != null && sc - mr.next.amount <= (num(S.profile.budget)||0) && r.kind !== "under" ? ', which puts this school under your budget' : '') + '.</p>';
+        if (mr.mode === "needs-profile") h += '<p class="small">Add your GPA and SAT above to see which tier you\u2019d reach.</p>';
+      }
+      if ((s.awards||[]).length) { h += '<h3>Named scholarships</h3><ul>' + s.awards.map(function(a){ return '<li><b>' + esc(a.name) + '</b>: ' + (a.full ? 'full cost' : (a.amount ? money(a.amount) + ' / yr' : 'amount not confirmed')) + (a.note ? '. ' + esc(a.note) : '') + (a.deadline ? ' (deadline ' + esc(fmtDate(a.deadline)) + ')' : '') + '</li>'; }).join("") + '</ul>'; }
+      if ((s.deadlines||[]).length) { h += '<h3 style="margin-top:10px">Money deadlines</h3><ul>' + s.deadlines.map(function(d){ return '<li>' + esc(fmtDate(d.date)) + ': ' + esc(d.label) + '</li>'; }).join("") + '</ul>'; }
+      h += '</div>';
+      h += '<div class="prov' + (rv ? ' warn' : '') + '"><h3>Where these numbers come from</h3>';
+      var srcs = (s.sources || []).filter(function(x){ return x.figure; });
+      if (srcs.length) {
+        h += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0">' + srcs.map(function(x){ var u = safeUrl(x.url); return '<tr style="border-top:1px solid var(--line)"><td style="padding:5px 8px 5px 0;vertical-align:top"><b>' + esc(x.figure) + '</b>' + (x.value ? '<br>' + esc(x.value) : '') + '</td><td style="padding:5px 0;vertical-align:top">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.page || 'Source') + '</a>' : esc(x.page || 'No link')) + (x.checked ? '<br><span class="small">Checked ' + esc(fmtDate(x.checked)) + '</span>' : '') + '</td></tr>'; }).join("") + '</table>';
+      } else {
+        h += '<p style="margin:6px 0 4px">Cost: ' + (safeUrl(s.stickerSource) ? '<a href="' + esc(s.stickerSource) + '" target="_blank" rel="noopener">official source</a>' : 'not recorded') + '<br>Merit: ' + (s.noMerit ? 'n/a' : (safeUrl(s.meritSource) ? '<a href="' + esc(s.meritSource) + '" target="_blank" rel="noopener">official source</a>' : 'not recorded')) + '</p>';
+      }
+      h += '<p class="small" style="margin:0 0 4px">Verified: ' + (s.verified ? esc(fmtDate(s.verified)) + (s.reviewer ? ' \u00b7 ' + esc(s.reviewer) : '') + (s.verificationNote ? '. ' + esc(s.verificationNote) : '') : 'not yet') + '</p>';
+      if (rv) h += '<p class="flagtxt" style="margin:0">Check before relying on this: ' + esc(rv) + '</p>';
+      h += '</div></div>';
+    }
+    h += '</div>';
+  });
+  h += '</div></div>';
+  h += '<aside>' + deadlinePanel() + '<div class="panel" style="margin-top:16px"><h3>Missing a school?</h3><p class="small" style="margin-bottom:10px">Tell us which colleges are on your list and we\u2019ll verify them next.</p>' + (requestLink() || '<p class="small">Requests open soon.</p>') + '</div>' +
+    (feedbackLink() ? '<div class="panel" style="margin-top:16px"><h3>How did this go?</h3><p class="small" style="margin-bottom:10px">Two minutes of feedback helps us fix what\u2019s confusing.</p>' + feedbackLink() + '</div>' : '') + '</aside></div>';
+  return h;
+}
+function deadlineList(){
+  var list = [];
+  pickedSchools().forEach(function(s){
+    (s.deadlines||[]).forEach(function(d){ if (d.date) list.push({d:d.date, t:d.label, s:s.name}); });
+    (s.awards||[]).forEach(function(a){ if (a.deadline) list.push({d:a.deadline, t:a.name + " (scholarship)", s:s.name}); });
+  });
+  var seen = {}; list = list.filter(function(x){ var key = x.d + x.t + x.s; if (seen[key]) return false; seen[key] = 1; return daysUntil(x.d) >= -1; });
+  list.sort(function(a,b){ return a.d < b.d ? -1 : 1; });
+  return list;
+}
+function deadlinePanel(){
+  var list = deadlineList();
+  var h = '<div class="panel"><h3>Deadlines that protect money</h3>';
+  if (!list.length) return h + '<p class="small">No upcoming deadlines recorded.</p></div>';
+  h += '<ul class="dl-list">' + list.slice(0,8).map(function(x){ return '<li class="' + (daysUntil(x.d) <= 30 ? 'dl-soon' : '') + '"><span class="dl-date">' + fmtDate(x.d).replace(/, \d{4}$/,"") + '</span><span><b>' + esc(x.s) + '</b><br>' + esc(x.t) + '</span></li>'; }).join("") + '</ul>';
+  h += '<button class="btn" id="icsdl" style="margin-top:12px;width:100%">Add all ' + list.length + ' to my calendar</button>' +
+       '<p class="small" style="margin-top:6px">One file for Apple, Google or Outlook Calendar, with reminders 2 weeks and 2 days before each date.' +
+       (list.length > 8 ? ' Includes the ' + (list.length - 8) + ' later dates not shown here.' : '') + '</p></div>';
+  return h;
+}
+// Calendar file (.ics) with two alerts per deadline. Built in the browser; nothing is sent anywhere.
+function icsEscape(s){ return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"); }
+function icsFold(line){ var out = [], s = line; while (s.length > 74) { out.push(s.slice(0,74)); s = " " + s.slice(74); } out.push(s); return out.join("\r\n"); }
+function downloadIcs(items, filename){
+  var stamp = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  var L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MeritMatch//Deadlines//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  items.forEach(function(x, i){
+    var d = x.d.replace(/-/g,""), n = new Date(x.d + "T12:00:00"); n.setDate(n.getDate() + 1);
+    var end = n.getFullYear() + String(n.getMonth()+1).padStart(2,"0") + String(n.getDate()).padStart(2,"0");
+    var title = x.s + ": " + x.t;
+    L.push("BEGIN:VEVENT", "UID:" + d + "-" + i + "-" + Math.random().toString(36).slice(2,8) + "@meritmatch", "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + end, "SUMMARY:" + icsEscape(title),
+      "DESCRIPTION:" + icsEscape("Deadline from MeritMatch. Confirm the date on the college's own website before you rely on it." + (x.u ? " " + x.u : "")),
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:" + icsEscape("Due in 2 weeks: " + title),"TRIGGER:-P14D","END:VALARM",
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:" + icsEscape("Due in 2 days: " + title),"TRIGGER:-P2D","END:VALARM",
+      "END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  var blob = new Blob([L.map(icsFold).join("\r\n") + "\r\n"], {type: "text/calendar;charset=utf-8"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename || "meritmatch-deadlines.ics";
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ---------- scholarship finder: every college award plus outside scholarships ---------- */
+var NEED_RE = /financial need|need-based|need based|demonstrated need|FAFSA|CSS Profile/i, NOT_NEED_RE = /regardless of (financial )?need|not need-based|without regard to need/i;
+var _schReq = 0;
+function scholParams(){
+  var F = S.schol;
+  return { q: F.q.trim(), src: F.src, min: Number(F.min) || "", sort: F.sort, full: F.full ? 1 : "", hidepast: F.hidepast ? 1 : "",
+    hideneed: F.hideneed ? 1 : "", mineonly: F.mine ? 1 : "", mine: F.mine ? S.picks.join("|") : "", today: today() };
+}
+function scholKey(){ return JSON.stringify(scholParams()); }
+/* Fetch the first page (more=false) or the next 40 (more=true), then redraw the list.
+   A newer request wins: answers to superseded searches are dropped. */
+function refreshSchol(more){
+  var id = ++_schReq, key = scholKey(), have = more && S._schol ? S._schol.items : [];
+  if (!more) { S._schol = null; S._schErr = false; }
+  var draw = function(){ var el = document.getElementById("schollist"); if (el) el.innerHTML = scholRows(); };
+  if (!more) draw();
+  var p = scholParams(); p.offset = have.length || ""; p.limit = 40;
+  api("scholarships", p).then(function(r){
+    if (id !== _schReq) return;
+    S._schol = { key: key, total: r.total, items: have.concat(r.items) }; draw();
+  }, function(){ if (id === _schReq) { S._schErr = true; draw(); } });
+}
+function scholView(){
+  var F = S.schol, nOut = META.counts.outside;
+  var h = '<h1>Scholarships</h1><p class="lede">' + META.counts.collegeAwards.toLocaleString("en-US") + ' scholarships from the ' + META.counts.schools + ' colleges in MeritMatch' +
+    (nOut ? ', plus ' + nOut + ' outside scholarships you apply for yourself' : '') + '. Rules and dates change, so always confirm on the official page before you apply.</p>';
+  var opt = function(key, val, label){ return '<option value="' + val + '"' + (String(F[key]) === String(val) ? ' selected' : '') + '>' + label + '</option>'; };
+  var chk = function(key, label){ return '<label class="schk"><input type="checkbox" data-schol="' + key + '"' + (F[key] ? ' checked' : '') + '> ' + label + '</label>'; };
+  h += '<div class="fitform"><div class="field" style="grid-column:1 / -1"><label for="sq">Search</label><input id="sq" data-scholq type="search" placeholder="Try engineering, honors, Cape May, nursing" value="' + esc(F.q) + '"></div>' +
+    '<div class="field"><label for="ssrc">Type</label><select id="ssrc" data-schol="src">' + opt("src","all","All scholarships") + opt("src","college","From colleges") + opt("src","outside","Outside scholarships") + '</select></div>' +
+    '<div class="field"><label for="smin">Amount</label><select id="smin" data-schol="min">' + opt("min",0,"Any amount") + opt("min",5000,"$5,000 or more") + opt("min",10000,"$10,000 or more") + opt("min",25000,"$25,000 or more") + '</select></div>' +
+    '<div class="field"><label for="ssort">Sort by</label><select id="ssort" data-schol="sort">' + opt("sort","deadline","Deadline, soonest first") + opt("sort","amount","Largest amount") + opt("sort","name","Name, A to Z") + '</select></div></div>';
+  h += '<div class="btnrow" style="margin:-4px 0 14px;gap:18px">' + chk("mine","Only colleges on my list") + chk("full","Full rides only") + chk("hidepast","Hide closed deadlines") + chk("hideneed","Hide need-based awards") + '</div>';
+  return h + '<div id="schollist">' + scholRows() + '</div>';
+}
+function scholRows(){
+  if (S._schErr) return netError();
+  if (!S._schol) return loadingHtml("scholarships");
+  var total = S._schol.total, shown = S._schol.items;
+  S._schShown = shown;
+  var h = '<p class="small" style="margin-bottom:6px">' + (total ? 'Showing ' + shown.length + ' of ' + total.toLocaleString("en-US") + '.' : '') + (S.schol.mine && !S.picks.length ? ' You haven’t picked any colleges yet, so only outside scholarships can show.' : '') + '</p>';
+  if (!total) return h + '<div class="empty">Nothing matches. Try clearing the search or a checkbox.</div>';
+  h += '<div class="fitlist">';
+  shown.forEach(function(x, i){
+    var dd = x.deadline ? daysUntil(x.deadline) : null;
+    var when = x.closed ? '<span class="sdate past">Closed<small>this year</small></span>' : x.deadline ? '<span class="sdate' + (dd >= 0 && dd <= 30 ? ' soon' : '') + (dd < 0 ? ' past' : '') + '">' + fmtDate(x.deadline).replace(/, \d{4}$/,"") + '<small>' + (dd < 0 ? 'Closed' : dd === 0 ? 'Today' : dd + ' day' + (dd === 1 ? '' : 's')) + '</small></span>' : '<span class="sdate none">No date<small>see page</small></span>';
+    var money2 = x.full ? 'Full ride' : x.kind === "outside" ? (x.amountText || (x.amount ? money(x.amount) : 'Amount not published')) : (x.amount ? money(x.amount) + ' a year' : 'Amount not published');
+    var meta = x.kind === "college" ? esc(x.sponsor) : esc(x.sponsor) + (x.area ? ' · ' + esc(x.area) : '') + (x.grades ? ' · ' + esc(x.grades) : '');
+    var note = x.note.length > 240 ? '<span class="nshort">' + esc(x.note.slice(0, 200).replace(/\s+\S*$/,"").replace(/[.,;:]+$/,"")) + '… </span><span class="nfull" hidden>' + esc(x.note) + ' </span><button type="button" class="more" data-notemore aria-expanded="false">more</button>' : esc(x.note);
+    h += '<div class="srow">' + when + '<div><div class="lname">' + esc(x.name) + ' <span class="stag ' + x.kind + '">' + (x.kind === "college" ? 'College' : 'Outside') + '</span>' + (x.need ? ' <span class="stag need">Need-based</span>' : '') + '</div>' +
+      '<div class="small">' + meta + '</div><div class="samt' + (money2.length > 40 ? ' long' : '') + '">' + esc(money2) + '</div>' + (x.deadlineText ? '<div class="snote"><b>When:</b> ' + esc(x.deadlineText) + '</div>' : '') + (x.note ? '<div class="snote">' + note + '</div>' : '') + '</div>' +
+      '<div class="sacts">' + (x.url ? '<a class="pickadd" href="' + esc(x.url) + '" target="_blank" rel="noopener">Official page ↗</a>' : '') +
+      (x.deadline && dd >= 0 ? '<button type="button" class="pickadd" data-sics="' + i + '">Remind me</button>' : '') +
+      (x.kind === "college" ? '<button type="button" class="pickadd' + (isPicked(x.sponsor) ? ' on' : '') + '" data-choose="' + esc(x.sponsor) + '" aria-pressed="' + isPicked(x.sponsor) + '"' + (!isPicked(x.sponsor) && S.picks.length >= MAX_PICKS ? ' disabled' : '') + '>' + (isPicked(x.sponsor) ? '✓ On your list' : '+ Add') + '</button>' : '') + '</div></div>';
+  });
+  h += '</div>';
+  if (total > shown.length) h += '<div class="btnrow" style="margin-top:14px"><button class="btn ghost" id="scholmore">Show ' + Math.min(40, total - shown.length) + ' more</button></div>';
+  return h;
+}
+
+/* ---------- about ---------- */
+function aboutView(){
+  var nOut = META.counts.outside;
+  var h = '<div class="about"><h1>About MeritMatch</h1>';
+  h += '<div class="about-who' + (TEAM_PHOTO ? '' : ' nophoto') + '">' +
+    (TEAM_PHOTO ? '<img class="about-photo" src="' + esc(TEAM_PHOTO) + '" alt="Frank Steelman and Sydney Halliday" width="440" height="330" onerror="this.remove()">' : '') +
+    '<div><h2 style="margin-top:0">Who we are</h2>' +
+    '<p>We\u2019re Frank Steelman and Sydney Halliday, students at Ocean City High School in Ocean City, New Jersey. We built MeritMatch as our DECA project, and as a real tool for families like ours.</p>' +
+    '<p>A lot of families earn too much to qualify for need-based aid, but not enough to pay a college\u2019s full price of $80,000 or $90,000 a year. For them, merit scholarships decide what college really costs. That information is spread across hundreds of college websites, and every school words it differently. MeritMatch puts it in one place: what you\u2019d likely pay, which scholarships you could go after, and when they\u2019re due.</p></div></div>';
+  h += '<h2>How we get the numbers</h2><ul class="about-list">' +
+    '<li><b>Only colleges\u2019 own websites.</b> Costs, scholarships, admit rates and SAT ranges come from each college\u2019s financial aid pages and its Common Data Set. Never from rankings or college-search sites.</li>' +
+    '<li><b>Checked twice.</b> We gathered the figures for all ' + META.counts.schools + ' colleges with help from AI research tools, then ran a second, separate check of every figure against the page it came from.</li>' +
+    '<li><b>Sources you can open.</b> Every school lists the exact pages its numbers came from, and anything still uncertain is shown as a note on that school.</li>' +
+    (nOut ? '<li><b>Outside scholarships</b> (' + nOut + ' so far) link to each sponsor\u2019s own page, and we opened every link before adding it.</li>' : '') +
+    '<li><b>Prices change every year.</b> Always confirm a number on the college\u2019s site before you rely on it.</li></ul>';
+  h += '<h2>What MeritMatch isn\u2019t</h2><p>It\u2019s an estimate, not a guarantee. Your real price is in your financial aid award letter. "Your chances" shows where your SAT falls among each college\u2019s admitted students. That\u2019s statistical positioning, not a prediction of whether you\u2019ll get in.</p>';
+  h += '<h2>Your privacy</h2><p>There are no accounts. What you type (your GPA, SAT, budget, activities and school list) stays in your browser on this device, and we never see it. We count visits anonymously, with no cookies and no personal data.</p>' +
+    '<p>If we sent you a beta link, it ends in a short code (like ?b=07). Your device remembers it so we can count how our beta families use MeritMatch, for example how many saw their costs. We keep the list of which family has which code ourselves; it never goes into our visit counts.</p>';
+  h += '<h2>Get in touch</h2><p>Is a college you\u2019re looking at missing? Tell us and we\u2019ll add it next.' + (feedbackLink() ? ' Tried MeritMatch? We\u2019d love to hear what worked and what didn\u2019t.' : '') + '</p><div class="btnrow">' + (requestLink() || '') + feedbackLink() + '<button class="btn" data-tab="picks">Start with your schools</button></div>';
+  if (META.settings.updated) h += '<p class="small" style="margin-top:22px">Data last published ' + esc(fmtDate(META.settings.updated)) + '.</p>';
+  return h + '</div>';
+}
+
+/* ---------- tab 2: chances ---------- */
+function chanceView(){
+  var sat = num(S.profile.sat);
+  if (!S.picks.length) return pickGate("Where your SAT puts you", "this view");
+  var mine = pickedSchools();
+  var h = '<h1>Where your SAT puts you</h1><p class="lede">Your score against each college\u2019s middle 50% of admitted students. This is statistical positioning, not a prediction. Essays, activities, and recommendations matter too.</p>';
+  if (!sat) h += '<div class="notice">Enter your SAT score above to see where you land.</div>';
+  var lo = 1000, hi = 1600, p = function(n){ return Math.max(0, Math.min(100, (n - lo) / (hi - lo) * 100)); };
+  var withData = mine.filter(function(s){ return satRange(s); });
+  var without = mine.filter(function(s){ return !satRange(s); });
+  if (!withData.length) return h + '<div class="empty">None of your ' + mine.length + ' picked school' + (mine.length === 1 ? ' has' : 's have') + ' an SAT range recorded yet.' + '</div>';
+  h += '<div class="axis" aria-hidden="true" style="margin-top:18px"><div></div><div class="ticks">' + [1000,1100,1200,1300,1400,1500,1600].map(function(t){ return '<span style="left:' + p(t) + '%">' + t + '</span>'; }).join("") + '</div><div></div></div>';
+  var anyEst = false;
+  withData.sort(function(a,b){ return (a.admitRate||100) - (b.admitRate||100); }).forEach(function(s){
+    var r = satRange(s), label = "Add your SAT", cls = "v-none";
+    if (r.kind === "sections") anyEst = true;
+    if (sat) {
+      if (s.admitRate != null && s.admitRate < 15) { label = "Reach for everyone"; cls = "v-over"; }
+      else if (sat >= r.hi) { label = "Strong position"; cls = "v-under"; }
+      else if (sat >= r.lo) { label = "In range"; cls = "v-maybe"; }
+      else { label = "Below range"; cls = "v-over"; }
+    }
+    h += '<div class="crow"><div class="lname">' + esc(s.name) + '<span class="small">' + (s.admitRate != null ? s.admitRate + '% admitted \u00b7 ' : '') + esc(satText(s)) + (function(){ var a = srcFor(s, /admit|sat|admission/i)[0]; return a ? ' \u00b7 <a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.page || 'source') + '</a>' : ''; })() + '</span></div><div class="range" aria-hidden="true"><div class="base"></div><div class="mid" style="left:' + p(r.lo) + '%;width:' + (p(r.hi) - p(r.lo)) + '%' + (r.kind === "sections" ? ';border-style:dashed' : '') + '"></div>' + (sat ? '<div class="you" style="left:' + p(sat) + '%"></div>' : '') + '</div><span class="verdict ' + cls + '">' + label + '</span></div>';
+  });
+  if (anyEst) h += '<p class="small" style="margin-top:14px">Dashed bars are estimates: those colleges publish Reading & Writing and Math scores separately, not a total, so the total range is the two section ranges added together, which runs a little wider than the college\u2019s true middle 50%.</p>';
+  if (without.length) h += '<p class="small" style="margin-top:14px">Ranges not added yet for: ' + esc(without.map(function(s){ return s.name; }).join(", ")) + '.</p>';
+  return h;
+}
+
+/* ---------- tab 3: EC gaps ---------- */
+function ecScore(acts){
+  var A = acts.filter(function(a){ return a.name || a.hours > 0; });
+  var res = {}; DIMS.forEach(function(d){ res[d] = 0; });
+  if (!A.length) return res;
+  var roleV = {"Member":2,"Officer or captain":6,"President or head":8,"Founder":9};
+  var awardV = {"None":0,"School":1,"Regional":2,"State":3,"National":4};
+  var leadRoles = A.map(function(a){ return roleV[a.role] || 2; }).sort(function(x,y){ return y - x; });
+  res.Leadership = Math.min(10, leadRoles[0] + leadRoles.slice(1).filter(function(v){ return v >= 6; }).length);
+  var svc = A.filter(function(a){ return a.type === "Service / volunteering"; }).reduce(function(t,a){ return t + (Number(a.hours)||0) * (Number(a.years)||0); }, 0);
+  res.Service = Math.min(10, Math.round(svc * 0.7));
+  var yrs = A.map(function(a){ return Number(a.years)||0; }).sort(function(x,y){ return y - x; });
+  res.Depth = Math.min(10, yrs[0] * 2 + (yrs.filter(function(y){ return y >= 3; }).length >= 2 ? 2 : 0) + (A.some(function(a){ return (Number(a.hours)||0) >= 8; }) ? 1 : 0));
+  var byType = {}, total = 0;
+  A.forEach(function(a){ var w = Math.max(1,(Number(a.hours)||0)) * Math.max(1,(Number(a.years)||0)); byType[a.type] = (byType[a.type]||0) + w; total += w; });
+  var top = Object.keys(byType).sort(function(x,y){ return byType[y] - byType[x]; })[0];
+  var topAward = Math.max.apply(null, A.filter(function(a){ return a.type === top; }).map(function(a){ return awardV[a.award] || 0; }));
+  res.Spike = Math.min(10, Math.round((byType[top] / total) * 6 + topAward * 1.2 + (A.length >= 2 ? 0 : -1)));
+  var maxAward = Math.max.apply(null, A.map(function(a){ return awardV[a.award] || 0; }));
+  res.Rarity = Math.min(10, [1,3,5,7,9][maxAward] + (A.some(function(a){ return a.role === "Founder"; }) ? 1 : 0));
+  DIMS.forEach(function(d){ res[d] = Math.max(0, res[d]); });
+  res._top = top;
+  return res;
+}
+function ecWhy(d, v, top){
+  var hi = v >= 7, mid = v >= 4;
+  var m = {
+    Leadership: hi ? "You hold real responsibility in at least one activity." : mid ? "You have some responsibility. A titled role or something you started would strengthen this." : "No leadership roles yet. Officer roles, captaincies, or starting something count most.",
+    Service: hi ? "Sustained service over multiple years." : mid ? "Some service. Colleges look for steady commitment over time, not one-off hours." : "Little ongoing community service on your list.",
+    Depth: hi ? "You\u2019ve stuck with activities for years and gone deep." : mid ? "Some staying power. More years in your main activity would show commitment." : "Mostly short-term activities so far.",
+    Spike: hi ? "Your activities point clearly toward " + (top || "one area") + "." : mid ? "There\u2019s a theme forming around " + (top || "one area") + ". Recognition there would sharpen it." : "Your activities are spread out without a clear focus area.",
+    Rarity: hi ? "You have recognition beyond your school." : mid ? "Some recognition. Regional or state-level results stand out more." : "No awards or uncommon achievements listed yet."
+  };
+  return m[d];
+}
+function ecView(){
+  var h = '<h1>What your activities say, and what\u2019s missing</h1><p class="lede">Add each activity once. We score five things admissions readers look for, then point you to local programs for your weakest areas.</p>';
+  h += '<div class="acts">';
+  S.acts.forEach(function(a,i){
+    h += '<div class="act"><div class="field"><label>Activity</label><input data-act="' + i + '" data-k="name" value="' + esc(a.name) + '" placeholder="e.g. Varsity tennis"></div>' +
+      sel("Type", ACT_TYPES, a.type, i, "type") + sel("Your role", ROLES, a.role, i, "role") +
+      '<div class="field"><label>Years</label><input type="number" min="0" max="4" data-act="' + i + '" data-k="years" value="' + esc(a.years) + '"></div>' +
+      '<div class="field"><label>Hrs/week</label><input type="number" min="0" max="40" data-act="' + i + '" data-k="hours" value="' + esc(a.hours) + '"></div>' +
+      sel("Top award", AWARDS, a.award, i, "award") +
+      '<button class="btn ghost" data-delact="' + i + '" aria-label="Remove activity">Remove</button></div>';
+  });
+  h += '</div><button class="btn ghost" id="addact">Add activity</button>';
+  var sc = ecScore(S.acts);
+  var ranked = DIMS.slice().sort(function(x,y){ return sc[x] - sc[y]; });
+  var weak = ranked.filter(function(d){ return sc[d] < 7; }).slice(0,2);
+  h += '<h2>Your profile</h2><div class="dims">';
+  DIMS.forEach(function(d){ h += '<div class="dim' + (weak.indexOf(d) > -1 ? ' weak' : '') + '"><b>' + d + '</b><div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + sc[d] + '" aria-label="' + d + '"><i style="width:' + sc[d]*10 + '%"></i></div><span>' + sc[d] + '/10</span><div class="why">' + esc(ecWhy(d, sc[d], sc._top)) + '</div></div>'; });
+  h += '</div>';
+  if (weak.length) {
+    h += '<h2>Close the gap: ' + weak.join(" and ").toLowerCase() + '</h2>';
+    var okey = weak.join(","), cached = S._opps[okey];
+    h += '<div id="opplist">' + (cached ? oppsHtml(cached) : loadingHtml("local programs")) + '</div>';
+    if (!cached) Promise.resolve().then(function(){
+      api("opportunities", { dims: okey }).then(function(r){ S._opps[okey] = r.items; var el = document.getElementById("opplist"); if (el) el.innerHTML = oppsHtml(r.items); },
+        function(){ var el = document.getElementById("opplist"); if (el) el.innerHTML = netError(); });
+    });
+  } else h += '<p style="margin-top:16px">No weak areas by this rubric. Keep deepening what you already do.</p>';
+  h += '<p class="small" style="margin-top:18px">Scores come from fixed rules, not a judgment of you. They\u2019re a starting point for planning.</p>';
+  return h;
+}
+function oppsHtml(opps){
+  if (!opps.length) return '<div class="empty">No local opportunities have been added for these areas yet.</div>';
+  return '<div class="opps">' + opps.map(function(o){ var u = safeUrl(o.url); return '<div class="opp">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(o.name) + '</a>' : '<b>' + esc(o.name) + '</b>') + (o.note ? '<div>' + esc(o.note) + '</div>' : '') + '<div class="tagline">' + esc([ (o.dims||[]).join(", "), o.area, o.ages, o.cost ].filter(Boolean).join(" · ")) + '</div></div>'; }).join("") + '</div>';
+}
+function sel(label, opts, val, i, key){ return '<div class="field"><label>' + label + '</label><select data-act="' + i + '" data-k="' + key + '">' + opts.map(function(o){ return '<option' + (o===val?' selected':'') + '>' + esc(o) + '</option>'; }).join("") + '</select></div>'; }
+
+/* ---------- tab 4: fit ---------- */
+function fitView(){
+  var F = S.fit, b = num(S.profile.budget) || 0;
+  var h = '<h1>Find colleges that fit</h1><p class="lede">This searches every school in MeritMatch, not just the ones you picked, so you can find colleges you didn\u2019t know about. Region and public/private narrow the list; the rest raise or lower each school\u2019s match. Add any of them to your list.</p>';
+  h += '<div class="notice" id="fitfull"' + (S.picks.length >= MAX_PICKS ? '' : ' style="display:none"') + '>Your list is full at ' + MAX_PICKS + ' schools. Remove one under Your schools before adding another.</div>';
+  h += '<div class="fitform">' + fsel("Region","region",["Any"].concat(REGIONS)) + fsel("Public or private","control",["Any","Public","Private"]) + fsel("Size","size",["Any"].concat(SIZES)) + fsel("Setting","setting",["Any"].concat(SETTINGS)) + fsel("Intended field","field",["Any"].concat(FIELDS)) + '</div>';
+  var params = { region: F.region, control: F.control, size: F.size, setting: F.setting, field: F.field, budget: b, gpa: S.profile.gpa, sat: S.profile.sat, state: S.profile.state };
+  var fkey = JSON.stringify(params), cached = S._fit[fkey];
+  h += '<div class="fitlist" id="fitlist">' + (cached ? fitRows(cached) : loadingHtml("matches"));
+  if (!cached) Promise.resolve().then(function(){
+    api("fit", params).then(function(r){ S._fit[fkey] = r.items; var el = document.getElementById("fitlist"); if (el) el.innerHTML = fitRows(r.items); },
+      function(){ var el = document.getElementById("fitlist"); if (el) el.innerHTML = netError(); });
+  });
+  h += '</div><div class="btnrow" style="margin-top:16px">' + requestLink() + '</div>';
+  return h;
+}
+function fitRows(list){
+  if (!list.length) return '<p style="padding:14px 0">No schools match those filters. Try widening region or public/private.</p>';
+  var full = S.picks.length >= MAX_PICKS;
+  return list.map(function(x){
+    var on = isPicked(x.name);
+    return '<div class="fitrow"><span class="pct">' + x.pct + '%</span><div><div class="lname">' + esc(x.name) + '</div><div class="small">' + esc([x.state, x.control, x.size, x.setting].filter(Boolean).join(" · ")) + '</div><div style="font-size:14px;margin-top:2px">' + (x.why.length ? 'Why it fits: ' + esc(x.why.join(", ")) + '.' : 'Few of your preferences match.') + '</div></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><span class="verdict ' + vClass(x.kind) + '">' + (x.noMerit || !x.hasCost ? esc(x.label) : 'You’d pay ' + (x.low === x.high ? k(x.low) : k(x.low) + '–' + k(x.high))) + '</span>' +
+      '<button type="button" class="pickadd' + (on ? ' on' : '') + '" data-choose="' + esc(x.name) + '" aria-pressed="' + on + '"' + (!on && full ? ' disabled title="Your list is full"' : '') + '>' + (on ? '✓ On your list' : '+ Add') + '</button></div></div>';
+  }).join("");
+}
+function fsel(label,key,opts){ return '<div class="field"><label for="f-' + key + '">' + label + '</label><select id="f-' + key + '" data-fit="' + key + '">' + opts.map(function(o){ return '<option' + (S.fit[key]===o?' selected':'') + '>' + esc(o) + '</option>'; }).join("") + '</select></div>'; }
+
+/* ---------- events ---------- */
+app.addEventListener("click", function(e){
+  var t = e.target.closest("button, [data-tab], [data-feedback]"); if (!t) return;
+  if (t.hasAttribute("data-feedback")) { track("feedback"); return; }
+  if (t.dataset.tab) { S.tab = t.dataset.tab; track("tab: " + S.tab); shell(); return; }
+  if (t.dataset.choose) { togglePick(t.dataset.choose); return; }
+  if (t.id === "clearpicks") { S.picks = []; savePicks(); syncPickUI(); toast("Cleared your school list."); return; }
+  if (t.id === "seeresults") { S.tab = "merit"; track("see results"); shell(); return; }
+  if (t.id === "icsdl") { var dl = deadlineList(); if (dl.length) { downloadIcs(dl); track("calendar download"); toast("Saved " + dl.length + " deadlines. Open the file to add them to your calendar."); } return; }
+  if (t.dataset.sics != null) { var it = (S._schShown||[])[Number(t.dataset.sics)]; if (it) { downloadIcs([{d:it.deadline, t:it.name, s:it.sponsor, u:it.url}], "scholarship-deadline.ics"); track("calendar: one scholarship"); toast("Saved. Open the file to add it to your calendar."); } return; }
+  if (t.hasAttribute("data-notemore")) { var box = t.parentNode, open = t.getAttribute("aria-expanded") !== "true"; box.querySelector(".nshort").hidden = open; box.querySelector(".nfull").hidden = !open; t.setAttribute("aria-expanded", open); t.textContent = open ? "less" : "more"; return; }
+  if (t.id === "scholmore") { refreshSchol(true); return; }
+  if (t.id === "retryview") { S._schErr = false; S._schol = null; view(); return; }
+  if (t.id === "retry") { boot(); return; }
+  if (t.dataset.toggle) { S.open[t.dataset.toggle] = !S.open[t.dataset.toggle]; view(); return; }
+  if (t.dataset.mfilter) { S.meritFilter = t.dataset.mfilter; view(); return; }
+  if (t.id === "addact") { S.acts.push({name:"",type:ACT_TYPES[0],role:ROLES[0],years:1,hours:2,award:"None"}); store("acts", S.acts); view(); return; }
+  if (t.dataset.delact != null) { S.acts.splice(Number(t.dataset.delact),1); if (!S.acts.length) S.acts.push({name:"",type:ACT_TYPES[0],role:ROLES[0],years:1,hours:2,award:"None"}); store("acts", S.acts); view(); return; }
+});
+app.addEventListener("input", function(e){
+  var t = e.target;
+  if (t.dataset.profile === "state") { setHomeState(t.value); return; }
+  if (t.dataset.profile) { S.profile[t.dataset.profile] = t.value; store("profile", S.profile); clearTimeout(S._pt); S._pt = setTimeout(function(){ var a = document.activeElement && document.activeElement.id; view(); if (a) { var el = document.getElementById(a); if (el) { el.focus(); var v = el.value; el.value = ""; el.value = v; } } }, 350); return; }
+  if (t.dataset.scholq != null) { S.schol.q = t.value; clearTimeout(S._sq); S._sq = setTimeout(function(){ store("schol", S.schol); refreshSchol(); }, 200); return; }
+  if (t.dataset.pq != null) { S.pickQuery = t.value; var pl = document.getElementById("picklist"); if (pl) pl.innerHTML = pickRows(); return; }
+  if (t.dataset.act != null && t.tagName === "INPUT") { var a = S.acts[Number(t.dataset.act)]; a[t.dataset.k] = t.type === "number" ? Number(t.value) : t.value; store("acts", S.acts); return; }
+});
+app.addEventListener("change", function(e){
+  var t = e.target;
+  if (t.dataset.profile === "state") { setHomeState(t.value); return; }
+  if (t.dataset.act != null && t.tagName === "SELECT") { S.acts[Number(t.dataset.act)][t.dataset.k] = t.value; store("acts", S.acts); view(); return; }
+  if (t.dataset.act != null && t.tagName === "INPUT") { view(); return; }
+  if (t.dataset.schol) { S.schol[t.dataset.schol] = t.type === "checkbox" ? t.checked : t.value; store("schol", S.schol); refreshSchol(); return; }
+  if (t.dataset.fit) { S.fit[t.dataset.fit] = t.value; store("fit", S.fit); view(); return; }
+  if (t.dataset.pfilter) { S.pickFilter[t.dataset.pfilter] = t.value; var pl2 = document.getElementById("picklist"); if (pl2) pl2.innerHTML = pickRows(); return; }
+});
+
+/* ---------- start: fetch the school index, then draw ---------- */
+function boot(){
+  app.innerHTML = '<div class="boot">Loading MeritMatch…</div>';
+  api("meta").then(function(m){
+    META = m;
+    var live = {}; META.index.forEach(function(x){ live[pickKey(x)] = 1; });
+    S.picks = S.picks.filter(function(x){ return live[x]; });
+    savePicks();
+    shell();
+  }, function(){
+    app.innerHTML = '<div class="boot">MeritMatch couldn’t load its college data. Check your connection, then try again.<div class="btnrow" style="justify-content:center;margin-top:14px"><button class="btn" id="retry">Try again</button></div></div>';
+  });
+}
+boot();
+})();
+</script>
+</body>
+</html>
